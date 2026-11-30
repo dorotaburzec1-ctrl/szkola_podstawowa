@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Złoty wiek – quizy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: radosny zeszyt powtórkowy dla 6-klasistki, krótkie zdania, dużo klikania
+   IDEA: kronika złotego wieku – karty jak arrasy, czerwień Korony i złoto
+   PICTURE: pasek dat u góry + karty działów, quiz zawsze pod ręką
+   COLOUR and TYPE: karmazyn #a3172b, złoto #c9932b, ciemny granat #1c2440; Fraunces + Nunito
+   LAYOUT: zakładki działów; w każdym: ściąga, quiz, pytania z zakresu, prawda/fałsz; na końcu sprawdzian próbny */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6ec,#14131a);--card:light-dark(#ffffff,#1f1e27);--ink:light-dark(#1c2440,#f1ece2);
+--soft:light-dark(#5b6077,#b9b4c6);--red:light-dark(#a3172b,#e0475b);--gold:light-dark(#c9932b,#e5b453);
+--goldbg:light-dark(#fbefd4,#3a2f18);--line:light-dark(#eadfca,#33313f);--ok:light-dark(#1f8a4c,#4cc983);
+--okbg:light-dark(#e2f6ea,#163222);--bad:light-dark(#c0392b,#ff7b6b);--badbg:light-dark(#fde6e3,#3a1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--red);color:#fff8ec}
+header h1{font-size:clamp(30px,5vw,48px)}
+header p{margin:8px 0 0;max-width:60ch;opacity:.92}
+.dates{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scroll-snap-type:x mandatory}
+.date{flex:none;scroll-snap-align:start;background:#fff8ec;color:#1c2440;border-radius:12px;padding:8px 12px;width:150px;font-size:14px;line-height:1.3}
+.date b{display:block;font-family:Fraunces,serif;font-size:22px;color:#a3172b}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;max-width:1100px;margin:0 auto;padding:10px max(4vw,14px)}
+.tabs button{flex:none;min-height:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 16px;font:800 15px Nunito,sans-serif;cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sec-head{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.sec-head h2{font-size:clamp(26px,4vw,38px)}
+.scope{background:var(--goldbg);border-radius:16px;padding:14px 18px;margin:12px 0 22px}
+.scope h3{font-size:18px;margin-bottom:6px}
+.scope ul{margin:0;padding-left:20px}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.sub button{min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:var(--line);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer}
+.sub button.on{background:var(--gold);color:#1c2440}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card);border-radius:18px;padding:16px 18px;border:2px solid var(--line)}
+.card h3{font-size:19px;color:var(--red);margin-bottom:8px}
+.card ul{margin:0;padding-left:20px}.card li{margin:4px 0}
+.card b,.ans b{color:var(--red)}
+.q{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.q .n{font-size:13px;font-weight:800;color:var(--gold);text-transform:none}
+.q p.t{font-weight:800;margin:4px 0 10px;font-size:18px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:46px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 14px;font:700 16px Nunito,sans-serif;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--gold)}
+.opt.good{background:var(--okbg);border-color:var(--ok)}.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700;display:none}
+.fb.show{display:block}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}
+.score{position:sticky;top:66px;z-index:4;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;margin-bottom:14px;font-weight:800}
+.bar{flex:1 1 140px;height:10px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.btn{min-height:44px;border:0;border-radius:12px;padding:8px 16px;font:800 15px Nunito,sans-serif;cursor:pointer;background:var(--red);color:#fff}
+.btn.ghost{background:var(--line);color:var(--ink)}
+.ans{display:none;margin-top:10px;background:var(--goldbg);border-radius:12px;padding:12px 14px}
+.ans.show{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tf{display:flex;gap:8px;margin-top:4px}
+.tf button{min-width:90px}
+.self{font-size:14px;color:var(--soft);font-weight:700}
+.done{background:var(--okbg);border-color:var(--ok)}
+.todo{background:var(--badbg);border-color:var(--bad)}
+.final{display:none;text-align:center;background:var(--card);border:3px solid var(--gold);border-radius:20px;padding:22px;margin-top:10px}
+.final.show{display:block}.final b{font-family:Fraunces,serif;font-size:40px;color:var(--red);display:block}
+.note{font-size:14px;color:var(--soft)}
+.flash{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.fc{min-height:120px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px;font:800 17px Nunito,sans-serif;cursor:pointer;text-align:center}
+.fc.flip{background:var(--goldbg);font-weight:700;font-size:15px;text-align:left}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:30px 16px}
+@media(max-width:600px){.score{top:62px}.date{width:130px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Złoty wiek – powtórka przed pracą klasową</h1>
+  <p>Marysia, tu jest wszystko z zakresu pracy klasowej. W każdym dziale: krótka ściąga, quiz, pytania z zakresu i prawda/fałsz. Na końcu sprawdzian próbny.</p>
+  <div class="dates" id="dates"></div>
+</div></header>
+<nav><div class="tabs" id="tabs"></div></nav>
+<main class="band"><div class="wrap" id="main"></div></main>
+<footer>Na podstawie podręcznika (rozdz. 5–9) · strona zrobiona dla Marysi</footer>
+
+<script>
+{
+const DATES=[
+["1385","umowa w Krewie"],["1386","unia personalna Polski i Litwy"],["1466","II pokój toruński – Gdańsk znów w Polsce"],
+["1506","Zygmunt Stary królem"],["1517","Luter ogłasza 95 tez"],["1518","przyjazd Bony; pierwsi luteranie w Polsce"],
+["1519–1521","ostatnia wojna polsko-krzyżacka"],["1520","sejm: min. 1 dzień pańszczyzny w tygodniu"],["1525","hołd pruski w Krakowie"],
+["1548","Zygmunt August rządzi sam"],["1564","jezuici przybywają do Polski"],["1569","unia lubelska"],
+["1572","śmierć Zygmunta Augusta – koniec Jagiellonów"],["1573","konfederacja warszawska, artykuły henrykowskie, I wolna elekcja"],
+["1579","uniwersytet w Wilnie"],["1580","budowa Zamościa"],["1586","śmierć Batorego – koniec złotego wieku"]
+];
+
+const T=[
+{id:"prusy",tab:"1. Prusy Książęce",title:"Prusy Książęce i hołd pruski",
+scope:["wyjaśnić, w jakich okolicznościach powstały Prusy Książęce","wyjaśnić, kim był Albrecht Hohenzollern"],
+cards:[
+{t:"Skąd się wzięły Prusy Zakonne",p:["<b>1466</b> – II pokój toruński: Polska dostaje <b>Prusy Królewskie</b> (z Gdańskiem).","Krzyżakom zostają <b>Prusy Zakonne</b> – mają być <b>lennem Polski</b>.","Zakon nie pogodził się z tym – chciał się uniezależnić i odzyskać Prusy Królewskie."]},
+{t:"Albrecht Hohenzollern",p:["<b>Wielki mistrz zakonu krzyżackiego</b> (czytaj: hoencolern), z rodu margrabiów brandenburskich.","Odmówił hołdu lennego Zygmuntowi Staremu.","Zawarł <b>sojusz z Moskwą</b> przeciw Polsce.","Po 1525 r. – <b>pierwszy świecki książę Prus</b>, lennik króla Polski."]},
+{t:"Wojna 1519–1521",p:["Polacy wkroczyli do Prus Zakonnych, doszli pod Królewiec.","1520 – Krzyżacy dostali pomoc z Niemiec i Danii (wdarli się nawet do Wielkopolski), ale potem Polacy znów wygrywali.","Obu stronom zabrakło pieniędzy → <b>czteroletni rozejm (1521)</b>.","Mikołaj Kopernik bronił Olsztyna przed Krzyżakami."]},
+{t:"Jak powstały Prusy Książęce",p:["Albrecht nie dostał pomocy w Niemczech, groziła mu klęska i wcielenie Prus do Polski.","Za radą <b>Marcina Lutra</b>: 1) rozwiązał zakon, 2) przeszedł na <b>luteranizm</b>, 3) ogłosił państwo <b>świeckim księstwem</b> = <b>Prusy Książęce</b>."]},
+{t:"Hołd pruski – 1525",p:["<b>10 kwietnia 1525</b>, <b>Kraków</b>: Albrecht klęczy przed <b>Zygmuntem Starym</b> i przysięga wierność.","Król daje mu <b>chorągiew</b> – znak lenna.","Prusy Książęce = <b>lenno Polski</b>: słabe, protestanckie, skłócone z papieżem i cesarzem.","Obraz <b>Jana Matejki</b> „Hołd pruski”."]},
+{t:"Czy to był błąd?",p:["Dawniej krytykowano króla: mógł wcielić Prusy do Polski, a z Prus Książęcych wyrosło państwo, które w XVIII w. brało udział w rozbiorach.","Dziś historycy mówią: od 1525 do 1772 minęło 247 lat – król nie mógł tego przewidzieć. Nie chciał dalej wojować, liczył, że po wygaśnięciu rodu Albrechta Prusy pokojowo wejdą do Polski."]}
+],
+mc:[
+["Kiedy odbył się hołd pruski?",["1525","1466","1569","1410"],0,"Hołd pruski – 1525 r., w Krakowie."],
+["Kto złożył hołd pruski?",["Albrecht Hohenzollern","Zygmunt August","Marcin Luter","Ulrich von Jungingen"],0,"Albrecht Hohenzollern – były wielki mistrz krzyżacki, teraz książę pruski."],
+["Przed kim Albrecht złożył hołd?",["przed Zygmuntem Starym","przed Zygmuntem Augustem","przed cesarzem","przed papieżem"],0,"Hołd przyjął król Zygmunt I Stary."],
+["Gdzie odbył się hołd pruski?",["w Krakowie","w Malborku","w Gdańsku","w Lublinie"],0,"Na rynku w Krakowie."],
+["Kim był Albrecht Hohenzollern przed 1525 r.?",["wielkim mistrzem zakonu krzyżackiego","królem Czech","wielkim księciem Litwy","biskupem krakowskim"],0,"Był wielkim mistrzem zakonu krzyżackiego."],
+["Kto doradził Albrechtowi zamianę państwa zakonnego w świeckie księstwo?",["Marcin Luter","Mikołaj Kopernik","królowa Bona","papież"],0,"Za namową Marcina Lutra."],
+["Jaką wiarę przyjął Albrecht?",["luteranizm","kalwinizm","prawosławie","islam"],0,"Przeszedł z katolicyzmu na luteranizm."],
+["W jakich latach toczyła się ostatnia wojna polsko-krzyżacka?",["1519–1521","1409–1411","1454–1466","1563–1570"],0,"1519–1521, zakończona czteroletnim rozejmem."],
+["Czym stały się Prusy Książęce wobec Polski?",["lennem Polski","częścią Litwy","niepodległym królestwem","własnością papieża"],0,"Lenno = państwo zależne, którego władca przysięga wierność królowi."],
+["Co król przekazał Albrechtowi jako znak lenna?",["chorągiew","koronę","miecz Szczerbiec","klucze do Krakowa"],0,"Chorągiew – widać ją na obrazie Matejki."],
+["Dlaczego Albrecht odmówił hołdu i wszczął wojnę?",["chciał uniezależnić zakon od Polski","chciał zostać królem Polski","bo Polska napadła na Niemcy","bo przyjął islam"],0,"Zakon chciał się uniezależnić i odzyskać Prusy Królewskie."],
+["Z kim Albrecht zawarł sojusz przeciw Polsce?",["z Moskwą","z Turcją","z Litwą","z Węgrami"],0,"Z Wielkim Księstwem Moskiewskim."]
+],
+open:[
+["Wyjaśnij, w jakich okolicznościach powstały Prusy Książęce.","Po II pokoju toruńskim (1466) państwo krzyżackie (Prusy Zakonne) było lennem Polski. Wielki mistrz <b>Albrecht Hohenzollern</b> odmówił hołdu i sprzymierzył się z Moskwą – wybuchła <b>wojna 1519–1521</b>, zakończona rozejmem. Albrecht nie dostał pomocy w Niemczech i bał się klęski, więc <b>za radą Lutra rozwiązał zakon, przyjął luteranizm i zamienił państwo w świeckie księstwo</b>. W <b>1525 r. w Krakowie</b> złożył <b>hołd</b> Zygmuntowi Staremu – tak powstały <b>Prusy Książęce, lenno Polski</b>."],
+["Wyjaśnij, kim był Albrecht Hohenzollern.","Był <b>ostatnim wielkim mistrzem zakonu krzyżackiego</b> w Prusach (z rodu Hohenzollernów, krewny Zygmunta Starego). Walczył z Polską w wojnie 1519–1521. Potem <b>rozwiązał zakon, przeszedł na luteranizm</b> i został <b>pierwszym świeckim księciem Prus Książęcych</b>. W 1525 r. złożył <b>hołd pruski</b> królowi Zygmuntowi Staremu."],
+["Co to znaczy, że Prusy Książęce były lennem Polski?","Książę pruski był <b>lennikiem (wasalem)</b> króla Polski: przysięgał mu <b>wierność i posłuszeństwo</b>, a w zamian rządził swoim księstwem. Król był jego zwierzchnikiem."],
+["Czy Zygmunt Stary popełnił błąd, przyjmując hołd pruski? (pytanie z dziejów)","Można odpowiedzieć tak: <b>dziś historycy uważają, że nie</b> – król zakończył wojnę bez dalszych kosztów, Prusy były słabe i zależne od Polski, a król liczył, że po wygaśnięciu rodu Albrechta zostaną wcielone. Nie mógł przewidzieć, co stanie się 250 lat później. (Dawniej krytykowano go, bo mógł wcielić Prusy, a z nich wyrosło państwo, które brało udział w rozbiorach.)"]
+],
+tf:[
+["Hołd pruski odbył się w Malborku.",false,"W Krakowie."],
+["Albrecht rozwiązał zakon krzyżacki i przyjął luteranizm.",true,"Tak – za radą Lutra."],
+["Prusy Książęce były lennem Polski.",true,"Tak, książę pruski był lennikiem króla Polski."],
+["Wojna 1519–1521 zakończyła się wielką bitwą pod Grunwaldem.",false,"Skończyła się czteroletnim rozejmem (1521). Grunwald był w 1410 r."],
+["Hołd pruski przyjął Zygmunt August.",false,"Przyjął go Zygmunt Stary."]
+],
+flash:[["1525","hołd pruski w Krakowie"],["Albrecht Hohenzollern","ostatni wielki mistrz krzyżacki, pierwszy książę Prus"],["lenno","państwo zależne; władca przysięga wierność zwierzchnikowi"],["Prusy Książęce","świeckie, luterańskie księstwo – lenno Polski (od 1525)"],["1466","II pokój toruński"]]
+},
+
+{id:"gospodarka",tab:"2. Gospodarka",title:"Gospodarka Polski w XVI wieku",
+scope:["opisać, jak funkcjonował folwark pańszczyźniany","wyjaśnić, na czym polegała pańszczyzna","wyjaśnić, dlaczego rozwijał się handel zbożem i jaką rolę odgrywał w nim Gdańsk"],
+cards:[
+{t:"Gospodarczy podział Europy",p:["W XVI w. żywność bardzo podrożała (nawet 4 razy).","<b>Zachód</b> – miasta i rzemiosło: dużo mieszkańców, mało jedzenia → musiał <b>importować żywność</b>.","<b>Wschód</b> (np. Polska) – rolnictwo: <b>eksportował żywność</b>.","Granica mniej więcej wzdłuż rzeki <b>Łaby</b>."]},
+{t:"Folwark",p:["<b>Folwark</b> = gospodarstwo szlachcica (na początku małe, dla jego rodziny).","Resztę ziemi szlachcica <b>dzierżawili chłopi</b> – nie byli jej właścicielami.","Chłopi to <b>poddani</b>, a szlachcic to ich <b>pan</b>.","Za ziemię chłopi płacili <b>czynsz</b> (pieniądze) albo odrabiali <b>pańszczyznę</b>."]},
+{t:"Pańszczyzna",p:["<b>Pańszczyzna</b> = darmowa praca chłopa na <b>pańskim polu</b> (na folwarku) – stąd nazwa.","Szlachta zamieniała chłopom czynsz na pańszczyznę, bo potrzebowała rąk do pracy.","<b>1520</b> – sejm: każdy poddany odrabia pańszczyznę <b>co najmniej 1 dzień w tygodniu</b>.","Od XVII w. pańszczyzna coraz większa – nawet kilka dni w tygodniu."]},
+{t:"Jak szlachta powiększała folwarki",p:["karczowała lasy,","zamieniała nieużytki w pola,","zabierała ziemię zmarłego lub zbiegłego chłopa,","usuwała sołtysów (przywilej z 1423 r.),","przesiedlała chłopów na gorsze grunty."]},
+{t:"System folwarczno-pańszczyźniany",p:["<b>Poddani dzierżawili ziemię od pana, a w zamian odrabiali pańszczyznę na jego folwarku.</b>","Na początku dobry też dla chłopa: posyłał syna lub parobka, a pieniądze zostawały w domu.","Z czasem zły: chłopi coraz bardziej <b>zależni od panów</b> (pan mógł ich sądzić, nawet skazać na śmierć), za dużo pańszczyzny – brak czasu na własne pole."]},
+{t:"Wisłą do Gdańska",p:["Zboże spławiano <b>Wisłą</b> – transport lądowy był <b>10 razy droższy</b>.","<b>Szkuta</b> – największy statek wiślany (30 m, do 100 ton), załoga to <b>flisacy</b>.","Przy rzece zboże czekało w <b>spichlerzu</b>.","Sprzedawano też: <b>drewno</b> (na statki), skóry, futra, len, masło, mięso, miód, wosk, płótno."]},
+{t:"Gdańsk – pośrednik",p:["Gdańsk wrócił do Polski w <b>1466</b>. Był <b>jedynym liczącym się polskim portem</b> nad Bałtykiem.","Każdy, kto przywiózł towar, musiał go sprzedać <b>gdańskim kupcom</b>, a oni sprzedawali dalej, drożej (statki głównie niderlandzkie).","Polska = <b>spichlerz Europy</b>; szczyt sprzedaży zboża – <b>1618</b>.","Gdańsk: 40 tys. mieszkańców, dochody 35 razy większe niż ówczesna stolica."]},
+{t:"Co kupowała szlachta w Gdańsku",p:["wino, jedwab, angielskie sukno, oliwę, przyprawy korzenne, broń, biżuterię, słynne <b>meble gdańskie</b>."]},
+{t:"Wady jednego portu",p:["Gdańsk był <b>za potężny</b> – chciał rządzić sam, walczył nawet ze Stefanem Batorym.","Gdyby wróg odciął Gdańsk, przejąłby kontrolę nad całym handlem zagranicznym Polski."]}
+],
+mc:[
+["Co to był folwark?",["gospodarstwo szlachcica, w którym pracowali chłopi","targ w mieście","statek wiślany","szkoła parafialna"],0,"Folwark – gospodarstwo należące do szlachcica."],
+["Na czym polegała pańszczyzna?",["chłop musiał za darmo pracować na polu pana","chłop płacił podatek królowi","chłop służył w wojsku","chłop płacił dziesięcinę Kościołowi"],0,"Pańszczyzna = praca na „pańskim” polu w zamian za dzierżawioną ziemię."],
+["Co postanowił sejm w 1520 r.?",["każdy poddany odrabia co najmniej 1 dzień pańszczyzny w tygodniu","zniesiono pańszczyznę","chłopi mogą kupować ziemię","Gdańsk wraca do Polski"],0,"1520 – minimum jeden dzień pańszczyzny tygodniowo."],
+["Dlaczego szlachta powiększała folwarki?",["żeby sprzedawać więcej zboża, bo żywność drożała","bo król jej kazał","żeby budować zamki","bo chłopów było za dużo"],0,"Im więcej zboża na sprzedaż, tym większy zarobek."],
+["Dlaczego Europa Zachodnia musiała kupować żywność?",["w miastach szybko przybywało ludzi, a rolnictwo nie nadążało","bo była wojna z Turcją","bo tam nie było rzek","bo zakazano tam rolnictwa"],0,"Miasta rosły, a jedzenia brakowało."],
+["Jak nazywano Polskę w XVI w.?",["spichlerzem Europy","fabryką Europy","bramą Europy","kuźnią Europy"],0,"Bo sprzedawała dużo zboża."],
+["Którędy szlachcic wysyłał zboże do Gdańska?",["Wisłą","Odrą","drogą lądową","przez Litwę"],0,"Wisłą – bo transport lądowy był 10 razy droższy."],
+["Jak nazywał się największy statek wiślany?",["szkuta","karawela","kogga","galera"],0,"Szkuta – do 100 ton ładunku."],
+["Kim byli flisacy?",["żeglarzami spławiającymi towary rzeką","kupcami z Gdańska","rycerzami zakonnymi","rzemieślnikami"],0,"Flisacy zajmowali się flisem, czyli spławem rzecznym."],
+["Jaką rolę odgrywał Gdańsk w handlu?",["był pośrednikiem – kupował towary od szlachty i sprzedawał je kupcom z Zachodu","był stolicą Polski","był portem tylko dla Litwy","zakazywał sprzedaży zboża"],0,"Gdańscy kupcy byli pośrednikami między szlachtą a kupcami zagranicznymi."],
+["Którego towaru NIE sprzedawano w Gdańsku z Polski?",["przypraw korzennych","zboża","drewna","futer"],0,"Przyprawy korzenne szlachta KUPOWAŁA w Gdańsku – przywoziły je statki z Zachodu."],
+["Jaka była wada tego, że Polska miała tylko jeden duży port?",["gdyby wróg odciął Gdańsk, przejąłby kontrolę nad handlem","porty były za tanie","statki nie mieściły się w Wiśle","Gdańsk był za mały"],0,"Do tego Gdańsk był za potężny i chciał rządzić sam."],
+["Dlaczego z czasem system folwarczno-pańszczyźniany okazał się zły?",["chłopi stali się zależni od panów i mieli za mało czasu na własne pola","bo chłopi się wzbogacili","bo zboże przestało rosnąć","bo zamknięto Gdańsk"],0,"Coraz więcej pańszczyzny i coraz mniej wolności chłopów."],
+["Kim był magnat?",["bardzo bogatym szlachcicem (kilkadziesiąt lub kilkaset wsi)","drobnym szlachcicem","kupcem z Gdańska","chłopem"],0,"Szlachta: drobna, średnia i magnateria."]
+],
+open:[
+["Opisz, jak funkcjonował folwark pańszczyźniany.","Szlachcic miał majątek ziemski. Część to był <b>folwark</b> – jego własne gospodarstwo. Resztę ziemi <b>dzierżawili chłopi (poddani)</b>. W zamian chłopi <b>pracowali za darmo na folwarku pana – odrabiali pańszczyznę</b>. Zboże z folwarku szlachcic <b>sprzedawał – spławiał Wisłą do Gdańska</b>. Żeby więcej zarobić, powiększał folwark (karczował lasy, brał ziemię zbiegłych chłopów, usuwał sołtysów)."],
+["Wyjaśnij, na czym polegała pańszczyzna.","Pańszczyzna to <b>darmowa praca chłopa na polu pana (na folwarku)</b> w zamian za ziemię, którą chłop dzierżawił. W <b>1520 r.</b> sejm ustalił, że każdy poddany musi odrabiać <b>co najmniej 1 dzień w tygodniu</b>. Później panowie żądali coraz więcej dni."],
+["Wyjaśnij, dlaczego rozwijał się handel zbożem.","W XVI w. Europa podzieliła się na <b>Zachód (miasta, rzemiosło)</b> i <b>Wschód (rolnictwo)</b>. W miastach Zachodu przybywało ludzi, a jedzenia brakowało, więc <b>żywność drożała</b> i trzeba ją było <b>importować</b>. Polska produkowała więcej, niż potrzebowała, więc szlachta <b>sprzedawała zboże na Zachód</b> i dobrze na tym zarabiała. Polskę nazwano <b>spichlerzem Europy</b>."],
+["Jaką rolę w handlu zbożem odgrywał Gdańsk?","Gdańsk był <b>jedynym liczącym się polskim portem</b> nad Bałtykiem. Szlachta spławiała do niego zboże Wisłą. <b>Gdańscy kupcy byli pośrednikami</b>: kupowali zboże od szlachty i sprzedawali je drożej kupcom z Zachodu (głównie Holendrom). Za zarobione pieniądze szlachta kupowała w Gdańsku towary z Zachodu: wino, jedwab, sukno, przyprawy, broń, meble. Gdańsk bardzo się wzbogacił."],
+["Dlaczego system folwarczno-pańszczyźniany był na początku korzystny dla chłopa, a potem nie?","Na początku chłop zamiast płacić czynsz <b>posyłał do pracy syna lub parobka</b>, a pieniądze zostawały w domu. Później chłopi stali się <b>bardzo zależni od panów</b> (pan mógł ich sądzić, nawet skazać na śmierć), a od XVII w. musieli odrabiać <b>za dużo pańszczyzny</b> i nie mieli czasu na własne gospodarstwo."]
+],
+tf:[
+["Pańszczyzna to praca chłopa na polu pana.",true,"Tak – na „pańskim” polu."],
+["Zboże wożono do Gdańska głównie wozami, bo to było taniej.",false,"Spławiano je Wisłą – transport lądowy był 10 razy droższy."],
+["Gdańsk był pośrednikiem w handlu Polski z Zachodem.",true,"Tak."],
+["Chłopi byli właścicielami ziemi, którą uprawiali.",false,"Dzierżawili ją od pana."],
+["W 1520 r. ustalono minimum jeden dzień pańszczyzny w tygodniu.",true,"Tak."],
+["Europa Zachodnia sprzedawała zboże do Polski.",false,"Odwrotnie – Polska sprzedawała zboże na Zachód."]
+],
+flash:[["folwark","gospodarstwo szlachcica"],["pańszczyzna","darmowa praca chłopa na polu pana"],["czynsz","opłata w pieniądzach za dzierżawę ziemi"],["poddany","chłop zależny od pana"],["1520","min. 1 dzień pańszczyzny w tygodniu"],["szkuta","największy statek wiślany"],["flisak","żeglarz spławiający towary rzeką"],["spichlerz","magazyn na zboże"],["spichlerz Europy","tak nazywano Polskę w XVI w."],["eksport / import","wywóz / przywóz towarów za granicę"]]
+},
+
+{id:"renesans",tab:"3. Renesans i reformacja",title:"Polski renesans i reformacja",
+scope:["wymienić najważniejsze osiągnięcia polskiego renesansu","wskazać wybitnych twórców i przedstawicieli polskiego odrodzenia","rozpoznać przykłady sztuki renesansowej, również w swoim regionie","wyjaśnić, jakie znaczenie miała reformacja w Polsce"],
+cards:[
+{t:"Skąd renesans w Polsce",p:["<b>Renesans = odrodzenie</b>; zaczął się we <b>Włoszech</b>.","Do Polski przyszedł przez kontakty z Italią (Polacy studiowali we Włoszech).","Rozkwit: <b>czasy zygmuntowskie</b> – Zygmunt Stary (1506–1548) i Zygmunt August (1548–1572)."]},
+{t:"Królowa Bona",p:["Włoska księżniczka, żona Zygmunta Starego (<b>1518</b>).","Z nią przybyli artyści, uczeni, dworzanie (ok. tysiąca).","Wspierała kulturę, sprowadziła warzywa – <b>włoszczyznę</b> (sałata, por, seler, kalafior)."]},
+{t:"Wawel za Zygmunta Starego",p:["przebudowa zamku w stylu renesansu – <b>arkadowy dziedziniec</b>,","większe okna komnat,","<b>Dzwon Zygmunt</b> na wieży katedry,","<b>Kaplica Zygmuntowska</b> (architekt <b>Bartolomeo Berrecci</b>) – najpiękniejsza budowla renesansu w Polsce."]},
+{t:"Zygmunt August",p:["powiększył bibliotekę królewską do <b>4 tys. tomów</b>,","sprowadził z Brukseli <b>arrasy</b> – tkaniny-obrazy (136 zachowało się na Wawelu),","błaznem obu Zygmuntów był <b>Stańczyk</b> – mądry i dowcipny."]},
+{t:"Architektura – rozpoznaj!",p:["<b>Baranów Sandomierski</b> – zamek „mały Wawel” (arkadowy dziedziniec).","Renesansowe <b>ratusze i kamienice</b>: Poznań, Tarnów, Sandomierz, Lublin.","<b>Zamość</b> – miasto zbudowane od podstaw (1580) przez <b>Jana Zamoyskiego</b>, „miasto idealne”, mury z 7 bastionami, Akademia Zamojska.","Cechy: <b>arkady, attyka</b> (ścianka zasłaniająca dach), <b>loggia</b> (krużganek), inskrypcje, symetria."]},
+{t:"Literatura",p:["<b>Mikołaj Rej</b> – „Polacy nie gęsi, iż swój język mają”, napisał „<b>Żywot człowieka poczciwego</b>”, wierszyki żartobliwe.","<b>Jan Kochanowski</b> – najwybitniejszy poeta, <b>fraszki</b> i <b>treny</b> (po śmierci córeczki Urszulki), Czarnolas; <b>twórca literackiej polszczyzny</b>.","<b>Andrzej Frycz Modrzewski</b> – „<b>O poprawie Rzeczypospolitej</b>”: silna władza króla, Kościół narodowy, <b>równość wszystkich stanów wobec prawa</b>."]},
+{t:"Nauka i szkoły",p:["<b>Mikołaj Kopernik</b> (ur. 1473) – Ziemia krąży wokół Słońca.","ok. 3 tys. szkół parafialnych; gimnazja protestanckie; kolegia jezuickie.","<b>1579</b> – uniwersytet w Wilnie; <b>Akademia Zamojska</b>."]},
+{t:"Reformacja w Polsce",p:["<b>1517</b> – Luter ogłasza 95 tez; <b>1518</b> – pierwsi luteranie w Polsce.","<b>Luteranizm</b> – mieszczanie (zwłaszcza Niemcy): Gdańsk, Toruń, Wielkopolska.","<b>Kalwinizm</b> – ok. 1/6 szlachty (demokratyczny, pozwalał się bogacić i sprzeciwiać władzy).","<b>Arianie (bracia polscy)</b> – odrzucali Trójcę Świętą, byli pacyfistami."]},
+{t:"Tolerancja i jezuici",p:["Szlachta katolicka broniła protestantów w imię <b>wolności i równości</b>.","Zygmunt Stary zakazywał zmiany wiary, ale nie karał. Zygmunt August: „<b>Nie jestem królem waszych sumień</b>” – zniósł wykonywanie wyroków sądów duchownych.","Polska – „<b>państwo bez stosów</b>”, do 30% posłów to protestanci.","<b>1564</b> – <b>jezuici</b>: darmowe kolegia, zahamowali reformację, większość szlachty wróciła do katolicyzmu."]},
+{t:"Znaczenie reformacji",p:["Polska stała się krajem <b>tolerancji religijnej</b> – bez wojen religijnych.","Rozwój <b>szkół</b> (gimnazja protestanckie, w odpowiedzi kolegia jezuickie).","Więcej książek i <b>Biblii po polsku</b>, rozwój języka polskiego.","Kościół katolicki się zreformował; Polska została katolicka bez przymusu."]}
+],
+mc:[
+["W jakim kraju zaczął się renesans?",["we Włoszech","we Francji","w Polsce","w Niemczech"],0,"We Włoszech."],
+["Kto przywiózł do Polski włoszczyznę i włoskich artystów?",["królowa Bona","Jadwiga","Barbara Radziwiłłówna","Anna Jagiellonka"],0,"Bona Sforza, żona Zygmunta Starego."],
+["Kto zaprojektował Kaplicę Zygmuntowską?",["Bartolomeo Berrecci","Leonardo da Vinci","Jan Zamoyski","Wit Stwosz"],0,"Bartolomeo Berrecci."],
+["Który zamek nazwano „małym Wawelem”?",["w Baranowie Sandomierskim","w Malborku","w Niepołomicach","w Krasiczynie"],0,"Baranów Sandomierski – ma arkadowy dziedziniec jak Wawel."],
+["Kto zbudował Zamość?",["Jan Zamoyski","Zygmunt August","Mikołaj Rej","Stefan Batory"],0,"Jan Zamoyski, od 1580 r."],
+["Kto napisał „Żywot człowieka poczciwego”?",["Mikołaj Rej","Jan Kochanowski","Andrzej Frycz Modrzewski","Mikołaj Kopernik"],0,"Mikołaj Rej."],
+["Kogo nazywamy twórcą literackiej polszczyzny?",["Jana Kochanowskiego","Mikołaja Reja","Piotra Skargę","Stańczyka"],0,"Jana Kochanowskiego, autora fraszek i trenów."],
+["Po kim Kochanowski napisał treny?",["po córeczce Urszulce","po królu Zygmuncie","po królowej Bonie","po swoim ojcu"],0,"Po śmierci dwuletniej córeczki Urszulki."],
+["Czego domagał się Frycz Modrzewski w „O poprawie Rzeczypospolitej”?",["równości wszystkich stanów wobec prawa","zniesienia sejmu","wojny z Litwą","zamknięcia szkół"],0,"Także wzmocnienia władzy króla i Kościoła narodowego."],
+["Co to jest fraszka?",["krótki, często żartobliwy wierszyk","utwór po śmierci kogoś bliskiego","długie dzieło naukowe","obraz na tkaninie"],0,"Utwór po śmierci kogoś bliskiego to tren."],
+["Co to są arrasy?",["tkaniny, których kolorowe nici tworzą obraz","rzeźby z marmuru","dzwony","książki"],0,"Zygmunt August sprowadził je z Brukseli."],
+["Co to jest attyka?",["ścianka lub balustrada zasłaniająca dach","krużganek","wieża zegarowa","fosa"],0,"Widać ją na ratuszu w Poznaniu i na Sukiennicach."],
+["Który ratusz pokazano w podręczniku jako przykład renesansu (z koziołkami)?",["w Poznaniu","w Gdańsku","w Toruniu","w Warszawie"],0,"Poznań – przebudowany w stylu renesansu w XVI w."],
+["Kto ogłosił 95 tez i zaczął reformację?",["Marcin Luter","Jan Kalwin","Jan Łaski","Piotr Skarga"],0,"Marcin Luter, 1517 r."],
+["Kto w Polsce przyjmował głównie luteranizm?",["mieszczanie, zwłaszcza Niemcy","chłopi","magnaci litewscy","Tatarzy"],0,"Gdańsk, Toruń, miasta Pomorza i Wielkopolski."],
+["Które wyznanie przyjęła część szlachty (ok. 1/6)?",["kalwinizm","luteranizm","prawosławie","islam"],0,"Kalwinizm – bo był demokratyczny."],
+["Kim byli arianie?",["protestantami, którzy odrzucali Trójcę Świętą i wojny","zakonnikami katolickimi","kupcami z Gdańska","Tatarami"],0,"Zwani też braćmi polskimi."],
+["Kiedy jezuici przybyli do Polski?",["1564","1517","1525","1410"],0,"W 1564 r."],
+["Co osiągnęli jezuici?",["zahamowali reformację i przekonali szlachtę do powrotu do katolicyzmu","wprowadzili luteranizm","zbudowali Zamość","zawarli unię lubelską"],0,"Dzięki darmowym, dobrym kolegiom."],
+["Który król powiedział: „Nie jestem królem waszych sumień”?",["Zygmunt August","Zygmunt Stary","Henryk Walezy","Stefan Batory"],0,"Zygmunt August – nikogo nie zmuszał do katolicyzmu."],
+["Dlaczego Polskę nazywano „państwem bez stosów”?",["bo nie palono tu ludzi za inną wiarę","bo nie było lasów","bo zakazano ognisk","bo nie było wojen"],0,"W przeciwieństwie do Europy Zachodniej."]
+],
+open:[
+["Wymień najważniejsze osiągnięcia polskiego renesansu.","1) <b>Przebudowa Wawelu</b> – arkadowy dziedziniec, <b>Kaplica Zygmuntowska</b>, Dzwon Zygmunt. 2) Renesansowe zamki, ratusze i kamienice (Baranów Sandomierski, Poznań, Tarnów, Sandomierz, Lublin) i <b>Zamość</b> – miasto idealne. 3) <b>Literatura po polsku</b> – Rej, Kochanowski, Frycz Modrzewski. 4) Nauka – <b>Kopernik</b>. 5) Szkoły – uniwersytet w <b>Wilnie (1579)</b>, Akademia Zamojska. 6) Biblioteka i <b>arrasy</b> Zygmunta Augusta. 7) <b>Tolerancja religijna</b>."],
+["Wskaż wybitnych twórców i przedstawicieli polskiego odrodzenia.","<b>Mikołaj Rej</b> – „Polacy nie gęsi”, „Żywot człowieka poczciwego”. <b>Jan Kochanowski</b> – fraszki, treny, twórca literackiej polszczyzny. <b>Andrzej Frycz Modrzewski</b> – „O poprawie Rzeczypospolitej”. <b>Mikołaj Kopernik</b> – astronom. <b>Bartolomeo Berrecci</b> – Kaplica Zygmuntowska. <b>Jan Zamoyski</b> – Zamość. Mecenasi: <b>Zygmunt Stary, Bona, Zygmunt August</b>."],
+["Jak rozpoznać budowlę renesansową?","Ma <b>arkady</b> (łuki na kolumnach), <b>attykę</b> (ozdobną ściankę zasłaniającą dach), <b>loggię</b> (krużganek), jest <b>symetryczna</b>, ma duże okna, ozdoby i napisy (inskrypcje). Przykłady: Wawel (dziedziniec), Kaplica Zygmuntowska, Baranów Sandomierski, ratusz w Poznaniu, Zamość, Sukiennice w Krakowie."],
+["Wyjaśnij, jakie znaczenie miała reformacja w Polsce.","Reformacja sprawiła, że w Polsce żyli obok siebie katolicy i protestanci (luteranie, kalwini, arianie). Szlachta broniła wolności wyznania, więc Polska stała się <b>krajem tolerancji – „państwem bez stosów”</b>. Powstały nowe <b>szkoły</b> (gimnazja protestanckie, a w odpowiedzi kolegia jezuickie), więcej <b>książek i Biblii po polsku</b>. W odpowiedzi Kościół katolicki się zreformował, a <b>jezuici</b> (od 1564) przekonali większość szlachty do powrotu do katolicyzmu – bez przymusu."],
+["Jak królowa Bona przyczyniła się do rozwoju renesansu?","Przywiozła z Włoch <b>artystów, uczonych i dworzan</b>, wspierała kulturę i polskich artystów, zmieniła nawet kuchnię – sprowadziła <b>włoszczyznę</b>."],
+["Dlaczego jezuickie kolegia odciągnęły szlachtę od szkół protestanckich?","Bo <b>uczyły za darmo</b>, na wysokim poziomie i <b>zachęcały uczniów do aktywności</b> (przemowy, teatr szkolny)."]
+],
+tf:[
+["Kaplica Zygmuntowska znajduje się na Wawelu.",true,"Tak – pochowani są w niej Zygmunt Stary i Zygmunt August."],
+["Fraszki i treny napisał Mikołaj Rej.",false,"Napisał je Jan Kochanowski."],
+["Zamość zbudował Jan Zamoyski.",true,"Tak, od 1580 r."],
+["Arianie byli pacyfistami.",true,"Tak – potępiali wojny."],
+["W XVI-wiecznej Polsce palono na stosach protestantów.",false,"Polska była „państwem bez stosów”."],
+["Jezuici przybyli do Polski w 1564 r.",true,"Tak."],
+["Kalwinizm przyjęła większość chłopów.",false,"Przyjęła go część szlachty (ok. 1/6)."]
+],
+flash:[["Bona","włoska królowa, żona Zygmunta Starego, włoszczyzna"],["Kaplica Zygmuntowska","Berrecci, Wawel – perła renesansu"],["Stańczyk","mądry błazen królewski"],["arras","tkanina-obraz"],["attyka","ścianka zasłaniająca dach"],["loggia","krużganek, galeria na zewnątrz"],["Rej","„Polacy nie gęsi”, Żywot człowieka poczciwego"],["Kochanowski","fraszki, treny, Czarnolas"],["Frycz Modrzewski","O poprawie Rzeczypospolitej"],["arianie","bracia polscy, bez Trójcy, pacyfiści"],["1564","przybycie jezuitów"],["„państwo bez stosów”","Polska – tolerancja religijna"]]
+},
+
+{id:"unia",tab:"4. Unia lubelska",title:"Unia lubelska 1569",
+scope:["wyjaśnić, dlaczego Polska i Litwa zdecydowały się zawrzeć unię realną","wskazać najważniejsze postanowienia unii lubelskiej","wyjaśnić, czym różniła się unia realna od unii personalnej","wyjaśnić, czym była Rzeczpospolita Obojga Narodów"],
+cards:[
+{t:"Unia personalna (1386)",p:["Polskę i Litwę łączyła tylko <b>osoba wspólnego monarchy</b> – w Polsce król, na Litwie wielki książę.","Zygmunt August <b>nie miał dzieci</b> – po jego śmierci unia mogła się rozpaść."]},
+{t:"Dlaczego Polacy chcieli unii",p:["związek przynosi korzyści obu stronom,","bali się rozpadu unii po śmierci bezdzietnego króla,","bali się, że gdy minie zagrożenie z Moskwy, Litwa przestanie potrzebować Polski (a Polacy płacili na armię broniącą Litwy),","chcieli <b>wcielić Litwę</b> do Korony i kupować tam ziemię."]},
+{t:"Zygmunt August",p:["Najpierw <b>był przeciw</b> – jego władza na Litwie by zmalała.","Potem <b>poparł unię</b> – bo Litwa sama nie poradzi sobie z <b>Moskwą</b>.","Nazywano go „dojutrkiem”, bo odkładał sprawy na później."]},
+{t:"Litwini",p:["<b>Za</b>: mniej zamożna szlachta litewska – chciała praw polskiej szlachty.","<b>Przeciw</b>: wielu <b>magnatów</b> – straciliby swoją wyjątkową pozycję.","Wszyscy bali się <b>wcielenia do Polski</b> i <b>polonizacji</b>."]},
+{t:"Sejm w Lublinie 1569",p:["Styczeń 1569 – wspólny sejm w <b>Lublinie</b>.","Litwini <b>wyjechali nocą w śnieżycy</b>.","Król oderwał od Litwy i przyłączył do Korony: <b>Podlasie, Wołyń i Ukrainę</b>.","Litwini wrócili; <b>lipiec 1569</b> – akt unii lubelskiej."]},
+{t:"Postanowienia unii",p:["Polska i Litwa tworzą <b>jedno państwo – Rzeczpospolitą</b>.","<b>Wspólne</b>: <b>król</b> (wybierany przez szlachtę obu krajów), <b>sejm, moneta, polityka zagraniczna i obronna</b>.","<b>Odrębne</b>: <b>terytoria, urzędy, armie, skarb, prawa, języki urzędowe</b>.","<b>Inflanty</b> – wspólna własność."]},
+{t:"Realna czy personalna?",p:["<b>Personalna</b> (1386) – łączy tylko <b>osoba władcy</b>.","<b>Realna</b> (1569) – związek oparty na <b>wspólnych instytucjach</b> (król, sejm). Realna = rzeczywista."]},
+{t:"Rzeczpospolita Obojga Narodów",p:["Państwo polsko-litewskie po 1569 r. = <b>republika szlachecka</b>: władzę ma sejm i sejmiki, a król „<b>panuje, ale nie rządzi</b>”.","Dziś: <b>pierwsza Rzeczpospolita</b> (1569–1795).","Nazwa „Rzeczpospolita Obojga Narodów” – Polaków i Litwinów (popularna od końca XVIII w.).","Herb: <b>Orzeł</b> (Polska) i <b>Pogoń</b> (Litwa)."]},
+{t:"Ocena unii",p:["<b>Korzyści</b>: połączone siły (wygrana wojna z Moskwą), wspólny sejm, litewska szlachta dostała prawa polskiej.","<b>Napięcia</b>: Litwa chciała zwrotu Podlasia, Wołynia, Ukrainy; Litwini uważali unię za korzystniejszą dla Polski (w sejmie tylko 48 posłów z Litwy na 140–170).","Szlachta litewska polonizowała się <b>dobrowolnie</b>."]}
+],
+mc:[
+["W którym roku zawarto unię lubelską?",["1569","1386","1525","1573"],0,"Lipiec 1569 r."],
+["Jaka unia łączyła Polskę i Litwę od 1386 r.?",["personalna","realna","lubelska","handlowa"],0,"Personalna – łączyła je tylko osoba władcy."],
+["Czym jest unia realna?",["związkiem państw opartym na wspólnych instytucjach, np. królu i sejmie","związkiem tylko przez osobę władcy","sojuszem wojskowym na jedną wojnę","umową handlową"],0,"Realna = rzeczywista, z wspólnymi instytucjami."],
+["Czym jest unia personalna?",["związkiem państw połączonych tylko osobą wspólnego monarchy","związkiem ze wspólnym sejmem","wspólną monetą","połączeniem dwóch miast"],0,"Np. unia z 1386 r."],
+["Dlaczego polska szlachta bała się rozpadu unii personalnej?",["bo Zygmunt August nie miał dzieci","bo Litwa przyjęła islam","bo Litwini chcieli wojny z Polską","bo zbankrutował Gdańsk"],0,"Po bezpotomnej śmierci króla Litwa mogła wybrać innego władcę."],
+["Dlaczego Zygmunt August w końcu poparł unię?",["bo Litwa sama nie poradziłaby sobie z Moskwą","bo chciał więcej władzy na Litwie","bo kazał mu papież","bo Litwini o to prosili"],0,"Zagrożenie ze strony Moskwy."],
+["Kto na Litwie był głównie PRZECIW ściślejszej unii?",["wielu magnatów litewskich","mniej zamożna szlachta","Zygmunt August na końcu","Polacy"],0,"Magnaci straciliby wyjątkową pozycję."],
+["Które ziemie król przyłączył do Korony w 1569 r.?",["Podlasie, Wołyń i Ukrainę","Inflanty i Kurlandię","Prusy i Pomorze","Mazowsze i Śląsk"],0,"Litwa straciła ziemie, które dawały jej żywność."],
+["Co po unii lubelskiej było WSPÓLNE dla Polski i Litwy?",["król, sejm, moneta, polityka zagraniczna i obronna","armia i skarb","urzędy i języki","prawa i terytoria"],0,"Armie, skarb, urzędy, prawa, języki i terytoria zostały odrębne."],
+["Co po unii lubelskiej zostało ODRĘBNE?",["armie, skarb, urzędy, prawa, języki urzędowe","król","sejm","moneta"],0,"Np. osobny podskarbi koronny i litewski."],
+["Co uznano za wspólną własność Polski i Litwy?",["Inflanty","Prusy Książęce","Mazowsze","Gdańsk"],0,"Inflanty."],
+["Jak nazywamy dziś państwo powstałe w 1569 r.?",["pierwszą Rzeczpospolitą / Rzeczpospolitą Obojga Narodów","Królestwem Prus","Księstwem Warszawskim","drugą Rzeczpospolitą"],0,"Istniała do III rozbioru (1795)."],
+["Co znaczy, że król „panuje, ale nie rządzi”?",["ważne decyzje podejmuje szlachta w sejmie, a nie sam król","król rządzi sam bez sejmu","król nie ma korony","królem jest papież"],0,"Rzeczpospolita była republiką szlachecką."],
+["Kto namalował obraz „Unia lubelska”?",["Jan Matejko","Leonardo da Vinci","Jan Kochanowski","Bartolomeo Berrecci"],0,"Jan Matejko – na 300-lecie unii."],
+["Jaki herb ma Litwa?",["Pogoń","Orzeł","Gryf","Lew"],0,"Pogoń – rycerz na koniu."]
+],
+open:[
+["Wyjaśnij, dlaczego Polska i Litwa zdecydowały się zawrzeć unię realną.","<b>Polacy</b>: unia była korzystna; <b>Zygmunt August nie miał dzieci</b>, więc unia personalna mogła się rozpaść; bali się, że po minięciu zagrożenia z Moskwy Litwa przestanie potrzebować Polski; chcieli wcielić Litwę i kupować tam ziemię. <b>Zygmunt August</b> poparł unię, bo Litwa sama nie obroniłaby się przed <b>Moskwą</b>. <b>Mniej zamożna szlachta litewska</b> chciała praw polskiej szlachty. Magnaci litewscy byli przeciw, ale po przyłączeniu Podlasia, Wołynia i Ukrainy do Korony musieli się zgodzić."],
+["Wskaż najważniejsze postanowienia unii lubelskiej.","1) Polska i Litwa tworzą <b>jedno państwo – Rzeczpospolitą</b>. 2) <b>Wspólne</b>: król wybierany przez szlachtę polską i litewską, <b>sejm, moneta, polityka zagraniczna i obronna</b>. 3) <b>Odrębne</b>: terytoria, urzędy, armie, skarb, prawa i języki urzędowe. 4) <b>Inflanty</b> – wspólna własność."],
+["Czym różniła się unia realna od unii personalnej?","<b>Unia personalna</b> (1386) – państwa łączy tylko <b>osoba wspólnego władcy</b>; poza tym są osobne. <b>Unia realna</b> (1569) – państwa mają <b>wspólne instytucje</b>: króla, sejm, monetę, politykę zagraniczną. Unia personalna może się rozpaść po śmierci władcy, realna – nie."],
+["Wyjaśnij, czym była Rzeczpospolita Obojga Narodów.","To <b>państwo polsko-litewskie</b> powstałe na mocy <b>unii lubelskiej w 1569 r.</b> – wspólna Rzeczpospolita Polaków i Litwinów (dwóch narodów). Była <b>republiką szlachecką</b>: władzę miał sejm i sejmiki, a król „panował, ale nie rządził”. Nazywamy ją <b>pierwszą Rzeczpospolitą</b>; istniała do <b>1795 r.</b> (III rozbiór)."],
+["Przedstaw korzyści, jakie przyniosła unia lubelska.","1) Wspólna polityka zagraniczna i obronna – <b>połączone siły</b> (wygrana wojna z Moskwą). 2) <b>Wspólny sejm</b> ułatwił rządzenie. 3) <b>Szlachta litewska</b> dostała prawa i przywileje polskiej szlachty."],
+["Omów napięcia między Polakami a Litwinami po 1569 r.","1) Litwa chciała <b>zwrotu Podlasia, Wołynia i Ukrainy</b>. 2) Litwini uważali unię za <b>korzystniejszą dla Polski</b> – w sejmie mieli mało posłów (48 na 140–170) i senatorów (27 na 140)."]
+],
+tf:[
+["Unia lubelska była unią personalną.",false,"Była unią realną. Personalna była w 1386 r."],
+["Po unii Polska i Litwa miały wspólnego króla i sejm.",true,"Tak."],
+["Po unii Polska i Litwa miały wspólne wojsko i skarb.",false,"Armie i skarb zostały odrębne."],
+["Zygmunt August przyłączył do Korony Podlasie, Wołyń i Ukrainę.",true,"Tak, w 1569 r."],
+["Magnaci litewscy bardzo chcieli ściślejszej unii.",false,"Wielu magnatów było przeciw."],
+["Pierwsza Rzeczpospolita istniała od 1569 do 1795 r.",true,"Tak."]
+],
+flash:[["1386","unia personalna Polski i Litwy"],["1569","unia lubelska – unia realna"],["unia personalna","łączy tylko osoba władcy"],["unia realna","wspólne instytucje: król, sejm"],["Rzeczpospolita","republika (szlachecka)"],["wspólne po 1569","król, sejm, moneta, polityka zagraniczna i obronna"],["odrębne po 1569","terytoria, urzędy, armie, skarb, prawa, języki"],["Pogoń","herb Litwy"]]
+},
+
+{id:"ron",tab:"5. Początki Rzeczypospolitej",title:"Początki Rzeczypospolitej Obojga Narodów",
+note:"Konfederacji warszawskiej, artykułów henrykowskich i wolnej elekcji nie było na przysłanych stronach podręcznika – opisane według programu klasy 6. Porównaj z zeszytem.",
+scope:["wymienić najważniejsze grupy narodowościowe i wyznaniowe zamieszkujące Rzeczpospolitą","opisać, jak różne narody i religie współistniały w Rzeczypospolitej","wyjaśnić, czym była konfederacja warszawska i jakie były jej główne postanowienia","wyjaśnić, dlaczego uchwalono artykuły henrykowskie i jakie zasady wprowadzały","wyjaśnić, na czym polegała wolna elekcja i w jaki sposób wybierano króla"],
+cards:[
+{t:"Narody Rzeczypospolitej",p:["<b>Polacy, Litwini, Rusini</b> (przodkowie Ukraińców i Białorusinów),","<b>Niemcy</b> (głównie w miastach), <b>Żydzi</b>, <b>Tatarzy</b>, <b>Ormianie</b>, a także Szkoci, Włosi i inni."]},
+{t:"Wyznania",p:["<b>katolicy</b> – głównie Polacy i Litwini,","<b>prawosławni</b> – głównie Rusini,","<b>protestanci</b> – luteranie, kalwini, arianie,","<b>Żydzi</b> – judaizm,","<b>Tatarzy</b> – islam,","<b>Ormianie</b> – własny Kościół ormiański."]},
+{t:"Żydzi w Polsce",p:["Przybywali od średniowiecza, uciekając przed prześladowaniami.","Pod koniec XVI w. co najmniej <b>150 tys.</b> – największe skupisko Żydów w Europie.","Inna religia, obyczaje, strój, język <b>jidysz</b>; handel, dzierżawa karczem, młynów, browarów.","Płacili <b>pogłówne</b>; mieli własny parlament – <b>Sejm Czterech Ziem</b>.","Do połowy XVII w. Polska była dla nich krajem raczej bezpiecznym."]},
+{t:"Jak współistnieli",p:["Każda grupa mogła mieć <b>swoje świątynie</b> (kościoły, cerkwie, zbory, synagogi, meczety) i obyczaje.","Panowała <b>tolerancja religijna</b> – „państwo bez stosów”.","Stosunki zwykle <b>pokojowe</b>; zdarzały się konflikty: rywalizacja kupców, izolowanie się Żydów, kłamliwe opowieści, tumulty religijne."]},
+{t:"Konfederacja warszawska 1573",p:["Zawarta przez szlachtę w <b>1573 r. w Warszawie</b>, w czasie bezkrólewia po śmierci Zygmunta Augusta.","Szlachta zobowiązała się <b>zachować pokój między wyznaniami</b> – nikt nie będzie karany ani prześladowany za wiarę.","To pierwsza w Europie ustawa gwarantująca <b>tolerancję religijną</b> (dla szlachty).","Każdy nowy król musiał przysiąc, że jej dotrzyma."]},
+{t:"Artykuły henrykowskie – dlaczego",p:["1572 – zmarł Zygmunt August, <b>wygasła dynastia Jagiellonów</b>.","Szlachta wybierała króla, często <b>obcego</b> – chciała <b>zabezpieczyć swoje prawa i ograniczyć jego władzę</b>.","Spisano je na sejmie elekcyjnym <b>1573</b>; nazwa od pierwszego obranego króla – <b>Henryka Walezego</b>.","Przysięgał je <b>każdy nowy król</b>."]},
+{t:"Artykuły henrykowskie – zasady",p:["<b>wolna elekcja</b> – król nie wyznacza następcy,","król zwołuje <b>sejm co 2 lata</b>,","bez zgody sejmu <b>nie może</b>: nakładać podatków, zwoływać pospolitego ruszenia, wypowiadać wojny ani zawierać pokoju,","musi przestrzegać <b>tolerancji religijnej</b> (konfederacji warszawskiej),","przy królu stale są <b>senatorowie-doradcy</b>,","gdy król łamie prawo, szlachta może <b>wypowiedzieć mu posłuszeństwo</b>."]},
+{t:"Pacta conventa",p:["Osobiste obietnice <b>konkretnego kandydata</b> na króla (np. co zbuduje, ile wojska wystawi, jakie długi spłaci).","Artykuły henrykowskie – takie same dla każdego króla; pacta conventa – inne dla każdego."]},
+{t:"Wolna elekcja",p:["<b>Każdy szlachcic</b> mógł osobiście przyjechać i głosować na króla.","Po śmierci króla – <b>bezkrólewie</b>; państwem kieruje <b>interrex</b> – prymas.","Kolejno: <b>sejm konwokacyjny</b> (ustala zasady) → <b>sejm elekcyjny</b> pod Warszawą (na polu elekcyjnym, później na Woli) → przysięga na artykuły henrykowskie i pacta conventa → <b>koronacja w Krakowie</b> na Wawelu.","Pierwsza wolna elekcja: <b>1573</b> – <b>Henryk Walezy</b> (po kilku miesiącach uciekł do Francji). Potem <b>Stefan Batory</b> (1576)."]}
+],
+mc:[
+["Które narody NALEŻAŁY do najważniejszych w Rzeczypospolitej?",["Polacy, Litwini, Rusini, Niemcy, Żydzi","Francuzi i Hiszpanie","Turcy i Arabowie","Szwedzi i Duńczycy"],0,"Do tego Tatarzy i Ormianie."],
+["Jaką religię wyznawali głównie Rusini?",["prawosławie","islam","judaizm","kalwinizm"],0,"Prawosławie."],
+["Jaką religię wyznawali Tatarzy?",["islam","judaizm","luteranizm","prawosławie"],0,"Islam (muzułmanie)."],
+["Jak nazywał się parlament Żydów w Polsce?",["Sejm Czterech Ziem","sejm walny","sejmik","Rada Królewska"],0,"Sejm Czterech Ziem."],
+["Jakim językiem mówili Żydzi?",["jidysz","łaciną","litewskim","tatarskim"],0,"Jidysz – zbliżony do niemieckiego."],
+["Kiedy zawarto konfederację warszawską?",["1573","1569","1525","1517"],0,"W 1573 r., w czasie bezkrólewia."],
+["Co gwarantowała konfederacja warszawska?",["pokój między wyznaniami – nikt nie będzie prześladowany za wiarę","wolną elekcję","połączenie Polski i Litwy","zniesienie pańszczyzny"],0,"Tolerancję religijną."],
+["Dlaczego uchwalono artykuły henrykowskie?",["po wygaśnięciu Jagiellonów szlachta chciała ograniczyć władzę obieranego króla","bo król chciał więcej władzy","żeby zawrzeć unię z Litwą","żeby wprowadzić pańszczyznę"],0,"Szlachta chciała zabezpieczyć swoje prawa."],
+["Skąd nazwa „artykuły henrykowskie”?",["od pierwszego obranego króla – Henryka Walezego","od Henryka Pobożnego","od miasta Henryków","od Henryka VIII"],0,"Henryk Walezy – pierwszy król wybrany w wolnej elekcji."],
+["Co mówiły artykuły henrykowskie o sejmie?",["król ma go zwoływać co 2 lata","sejmu nie ma","sejm zbiera się raz na 10 lat","sejm wybiera papieża"],0,"Co 2 lata."],
+["Czego król NIE mógł zrobić bez zgody sejmu?",["nałożyć nowych podatków ani wypowiedzieć wojny","zjeść obiadu","przeczytać książki","pojechać do Krakowa"],0,"Ani zwołać pospolitego ruszenia, ani zawrzeć pokoju."],
+["Czym były pacta conventa?",["osobistymi obietnicami kandydata na króla","umową handlową z Gdańskiem","zbiorem praw dla chłopów","umową z papieżem"],0,"Każdy kandydat miał inne."],
+["Kto mógł głosować w wolnej elekcji?",["każdy szlachcic","tylko magnaci","wszyscy mieszkańcy","tylko biskupi"],0,"Każdy szlachcic osobiście."],
+["Kto rządził państwem w czasie bezkrólewia?",["prymas jako interrex","królowa Bona","Albrecht pruski","marszałek sejmu"],0,"Interrex = „między-król”, czyli prymas."],
+["Kto był pierwszym królem wybranym w wolnej elekcji?",["Henryk Walezy","Stefan Batory","Zygmunt III Waza","Zygmunt August"],0,"W 1573 r. Uciekł potem do Francji."],
+["Gdzie odbywała się elekcja?",["pod Warszawą","w Gdańsku","w Wilnie","w Lublinie"],0,"Na polu elekcyjnym pod Warszawą (później na Woli)."],
+["Gdzie koronowano królów?",["w Krakowie","w Warszawie","w Gnieźnie","w Wilnie"],0,"W katedrze na Wawelu."]
+],
+open:[
+["Wymień najważniejsze grupy narodowościowe i wyznaniowe zamieszkujące Rzeczpospolitą.","<b>Narody</b>: Polacy, Litwini, Rusini (dzisiejsi Ukraińcy i Białorusini), Niemcy, Żydzi, Tatarzy, Ormianie. <b>Wyznania</b>: katolicy, prawosławni, protestanci (luteranie, kalwini, arianie), Żydzi (judaizm), muzułmanie (Tatarzy – islam), Ormianie."],
+["Opisz, jak różne narody i religie współistniały w Rzeczypospolitej.","Żyli obok siebie <b>przeważnie pokojowo</b>. Panowała <b>tolerancja religijna</b> – nikogo nie palono na stosie za wiarę, każdy miał swoje świątynie. Żydzi mieli własny <b>Sejm Czterech Ziem</b>, Polska była dla nich bezpieczna. Zdarzały się jednak <b>konflikty</b>: rywalizacja kupców, kłamliwe opowieści o Żydach, tumulty religijne."],
+["Wyjaśnij, czym była konfederacja warszawska i jakie były jej główne postanowienia.","To <b>umowa szlachty z 1573 r.</b>, zawarta w Warszawie w czasie bezkrólewia. Szlachta zobowiązała się <b>zachować pokój między ludźmi różnych wyznań</b> i <b>nikogo nie prześladować ani nie karać za wiarę</b>. Gwarantowała <b>tolerancję religijną</b>; każdy nowy król musiał jej przestrzegać."],
+["Wyjaśnij, dlaczego uchwalono artykuły henrykowskie i jakie zasady wprowadzały.","<b>Dlaczego</b>: w 1572 r. wygasła dynastia Jagiellonów, króla wybierano, często obcego, więc szlachta chciała <b>zabezpieczyć swoje prawa i ograniczyć władzę króla</b>. <b>Zasady</b>: wolna elekcja; sejm co 2 lata; bez zgody sejmu król nie może nakładać podatków, zwoływać pospolitego ruszenia, wypowiadać wojny i zawierać pokoju; musi przestrzegać tolerancji religijnej; ma stałych doradców-senatorów; jeśli łamie prawo, szlachta może wypowiedzieć mu posłuszeństwo. Przysięgał je każdy król, pierwszy – <b>Henryk Walezy</b>."],
+["Wyjaśnij, na czym polegała wolna elekcja i w jaki sposób wybierano króla.","Wolna elekcja to <b>wybór króla przez całą szlachtę</b> – każdy szlachcic mógł osobiście głosować. Po śmierci króla było <b>bezkrólewie</b> (rządził prymas – interrex). <b>Sejm konwokacyjny</b> ustalał zasady, potem na <b>sejmie elekcyjnym pod Warszawą</b> szlachta wybierała króla. Wybrany przysięgał <b>artykuły henrykowskie</b> i swoje <b>pacta conventa</b>, a potem był <b>koronowany w Krakowie</b>. Pierwszy: Henryk Walezy (1573)."],
+["Czym różnią się artykuły henrykowskie od pacta conventa?","<b>Artykuły henrykowskie</b> – stałe prawa, <b>takie same dla każdego króla</b>. <b>Pacta conventa</b> – <b>osobiste obietnice</b> danego kandydata, inne dla każdego."]
+],
+tf:[
+["Konfederacja warszawska gwarantowała tolerancję religijną.",true,"Tak."],
+["W wolnej elekcji mogli głosować także chłopi.",false,"Tylko szlachta."],
+["Pierwszym królem elekcyjnym był Henryk Walezy.",true,"Tak, w 1573 r."],
+["Artykuły henrykowskie zwiększały władzę króla.",false,"Ograniczały ją."],
+["Tatarzy w Rzeczypospolitej byli muzułmanami.",true,"Tak – wyznawali islam."],
+["Pacta conventa były takie same dla każdego króla.",false,"To artykuły henrykowskie były takie same; pacta conventa – inne dla każdego."]
+],
+flash:[["konfederacja warszawska","1573 – pokój między wyznaniami"],["artykuły henrykowskie","stałe prawa, które przysięgał każdy król"],["pacta conventa","osobiste obietnice kandydata na króla"],["wolna elekcja","wybór króla przez całą szlachtę"],["bezkrólewie","czas między śmiercią króla a wyborem nowego"],["interrex","prymas rządzący w bezkrólewiu"],["Henryk Walezy","pierwszy król elekcyjny (1573)"],["Sejm Czterech Ziem","parlament Żydów"],["Rusini","przodkowie Ukraińców i Białorusinów, prawosławni"]]
+}
+];
+
+const KEY="zlotywiek-marysia";
+let store={};try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+document.getElementById("dates").innerHTML=DATES.map(d=>`<div class="date"><b>${d[0]}</b>${d[1]}</div>`).join("");
+
+const tabs=T.map(t=>[t.id,t.tab]).concat([["test","Sprawdzian próbny"]]);
+const tabEl=document.getElementById("tabs"),main=document.getElementById("main");
+tabEl.innerHTML=tabs.map(t=>`<button data-id="${t[0]}">${t[1]}</button>`).join("");
+
+function mcHTML(list,prefix){
+  return list.map((q,i)=>{
+    const opts=shuffle(q[1].map((o,k)=>[o,k===q[2]]));
+    return `<div class="q" data-q><div class="n">Pytanie ${i+1}${q.src?" · "+q.src:""}</div><p class="t">${q[0]}</p><div class="opts">${opts.map(o=>`<button class="opt" data-ok="${o[1]?1:0}">${o[0]}</button>`).join("")}</div><div class="fb" data-ex="${encodeURIComponent(q[3])}"></div></div>`}).join("");
+}
+function tfHTML(list){
+  return list.map((q,i)=>`<div class="q" data-q><div class="n">Zdanie ${i+1}</div><p class="t">${q[0]}</p><div class="tf"><button class="opt" data-ok="${q[1]?1:0}">Prawda</button><button class="opt" data-ok="${q[1]?0:1}">Fałsz</button></div><div class="fb" data-ex="${encodeURIComponent(q[2])}"></div></div>`).join("");
+}
+function scoreBar(total){return `<div class="score"><span data-s>0 / ${total}</span><div class="bar"><i data-b></i></div><button class="btn ghost" data-reset>Od nowa</button></div>`}
+
+function renderTopic(t,part){
+  const parts=[["sciaga","Ściąga"],["quiz","Quiz ("+t.mc.length+")"],["pytania","Pytania z zakresu"],["pf","Prawda / fałsz"],["fiszki","Fiszki"]];
+  let body="";
+  if(part==="sciaga") body=`<div class="grid">${t.cards.map(c=>`<div class="card"><h3>${c.t}</h3><ul>${c.p.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>`;
+  if(part==="quiz") body=scoreBar(t.mc.length)+mcHTML(t.mc)+`<div class="final" data-final></div>`;
+  if(part==="pf") body=scoreBar(t.tf.length)+tfHTML(t.tf)+`<div class="final" data-final></div>`;
+  if(part==="pytania"){
+    const st=store[t.id]||{};
+    body=`<p class="note">Najpierw odpowiedz na głos albo na kartce, potem kliknij „Pokaż odpowiedź” i oceń się sama.</p>`+t.open.map((q,i)=>`<div class="q ${st[i]===1?"done":st[i]===0?"todo":""}" data-o="${i}"><div class="n">Pytanie ${i+1}</div><p class="t">${q[0]}</p><div class="row"><button class="btn" data-show>Pokaż odpowiedź</button></div><div class="ans">${q[1]}<div class="row"><span class="self">Umiałaś?</span><button class="btn ghost" data-self="1">Tak, umiałam</button><button class="btn ghost" data-self="0">Jeszcze nie</button></div></div></div>`).join("");
+  }
+  if(part==="fiszki") body=`<p class="note">Kliknij kartę, żeby ją odwrócić.</p><div class="flash">${t.flash.map(f=>`<button class="fc" data-a="${encodeURIComponent(f[0])}" data-b="${encodeURIComponent(f[1])}">${f[0]}</button>`).join("")}</div>`;
+  main.innerHTML=`<div class="sec-head"><h2>${t.title}</h2></div>
+  <div class="scope"><h3>Na pracy klasowej musisz umieć:</h3><ul>${t.scope.map(s=>`<li>${s}</li>`).join("")}</ul>${t.note?`<p class="note" style="margin:8px 0 0">${t.note}</p>`:""}</div>
+  <div class="sub">${parts.map(p=>`<button data-part="${p[0]}" class="${p[0]===part?"on":""}">${p[1]}</button>`).join("")}</div>${body}`;
+  main.querySelectorAll("[data-part]").forEach(b=>b.onclick=()=>{renderTopic(t,b.dataset.part)});
+  wireQuiz();
+  main.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{b.closest(".q").querySelector(".ans").classList.add("show");b.remove()});
+  main.querySelectorAll("[data-self]").forEach(b=>b.onclick=()=>{const q=b.closest(".q"),i=q.dataset.o,v=+b.dataset.self;store[t.id]=store[t.id]||{};store[t.id][i]=v;save();q.classList.toggle("done",v===1);q.classList.toggle("todo",v===0)});
+  main.querySelectorAll(".fc").forEach(b=>b.onclick=()=>{const f=b.classList.toggle("flip");b.textContent=decodeURIComponent(f?b.dataset.b:b.dataset.a)});
+}
+
+function wireQuiz(){
+  const qs=[...main.querySelectorAll("[data-q]")];if(!qs.length)return;
+  let score=0,done=0;const total=qs.length;
+  const sEl=main.querySelector("[data-s]"),bEl=main.querySelector("[data-b]"),fin=main.querySelector("[data-final]");
+  qs.forEach(q=>q.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{
+    const all=q.querySelectorAll(".opt");all.forEach(x=>x.disabled=true);
+    const ok=o.dataset.ok==="1";const fb=q.querySelector(".fb");
+    o.classList.add(ok?"good":"bad");if(!ok)all.forEach(x=>{if(x.dataset.ok==="1")x.classList.add("good")});
+    fb.className="fb show "+(ok?"ok":"no");fb.textContent=(ok?"Brawo! ":"Nie tym razem. ")+decodeURIComponent(fb.dataset.ex);
+    if(ok)score++;done++;sEl.textContent=score+" / "+total;bEl.style.width=(done/total*100)+"%";
+    if(done===total){const p=Math.round(score/total*100);fin.classList.add("show");
+      fin.innerHTML=`<b>${score} / ${total}</b><p>${p>=90?"Rewelacja! Jesteś gotowa na pracę klasową.":p>=70?"Bardzo dobrze! Przejrzyj jeszcze pytania, w których był błąd.":p>=50?"Nieźle! Wróć do ściągi i spróbuj jeszcze raz.":"Poćwicz jeszcze – przeczytaj ściągę i zrób quiz od nowa. Dasz radę!"}</p><button class="btn" data-again>Jeszcze raz (inna kolejność)</button>`;
+      fin.querySelector("[data-again]").onclick=()=>show(current,currentPart);fin.scrollIntoView({behavior:"smooth",block:"center"})}
+  }));
+  const r=main.querySelector("[data-reset]");if(r)r.onclick=()=>show(current,currentPart);
+}
+
+function renderTest(){
+  let pool=[];T.forEach(t=>{t.mc.forEach(q=>pool.push(["mc",q,t.tab]));t.tf.forEach(q=>pool.push(["tf",q,t.tab]))});
+  const pick=shuffle(pool).slice(0,25);
+  main.innerHTML=`<div class="sec-head"><h2>Sprawdzian próbny</h2></div><div class="scope"><h3>25 losowych pytań ze wszystkich działów</h3><p class="note" style="margin:0">Za każdym razem inne pytania. Cel: co najmniej 20 dobrych odpowiedzi.</p></div>`+scoreBar(25)+
+  pick.map((p,i)=>{const q=p[1];
+    if(p[0]==="mc"){const opts=shuffle(q[1].map((o,k)=>[o,k===q[2]]));return `<div class="q" data-q><div class="n">Pytanie ${i+1} · ${p[2]}</div><p class="t">${q[0]}</p><div class="opts">${opts.map(o=>`<button class="opt" data-ok="${o[1]?1:0}">${o[0]}</button>`).join("")}</div><div class="fb" data-ex="${encodeURIComponent(q[3])}"></div></div>`}
+    return `<div class="q" data-q><div class="n">Pytanie ${i+1} · ${p[2]} · prawda czy fałsz?</div><p class="t">${q[0]}</p><div class="tf"><button class="opt" data-ok="${q[1]?1:0}">Prawda</button><button class="opt" data-ok="${q[1]?0:1}">Fałsz</button></div><div class="fb" data-ex="${encodeURIComponent(q[2])}"></div></div>`}).join("")+`<div class="final" data-final></div>`;
+  wireQuiz();
+}
+
+let current=T[0].id,currentPart="sciaga";
+function show(id,part){
+  current=id;currentPart=part||"sciaga";
+  tabEl.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+  if(id==="test")renderTest();else renderTopic(T.find(t=>t.id===id),currentPart);
+}
+tabEl.querySelectorAll("button").forEach(b=>b.onclick=()=>{show(b.dataset.id);window.scrollTo({top:document.querySelector("nav").offsetTop,behavior:"smooth"})});
+main.addEventListener("click",e=>{const p=e.target.closest("[data-part]");if(p)currentPart=p.dataset.part});
+show(current);
+}
+</script>
+</body>
+</html>
