@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skala, zaokrąglanie, wykresy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: wesoły zeszyt w kratkę dla 6-klasistki, krótko i konkretnie
+   IDEA: zeszyt do matmy – kratka, mapa ze skalą, wykres
+   PICTURE: generator zadań bez końca, każde z podpowiedzią krok po kroku
+   COLOUR and TYPE: zieleń tablicy #1d6b52, żółta kreda #ffcf3f, koral #ef5b4c; Fredoka + Nunito
+   LAYOUT: zakładki: Skala / Zaokrąglanie / Wykresy / Zadania z kart / Sprawdzian */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f8f3,#121715);--paper:light-dark(#fff,#1b221f);--ink:light-dark(#18302a,#e8efe9);
+--soft:light-dark(#5a6b65,#a9b8b2);--g:light-dark(#1d6b52,#4fc49b);--gbg:light-dark(#e3f3ec,#16352a);
+--y:#ffcf3f;--ybg:light-dark(#fff5cf,#3a3216);--r:light-dark(#d9483a,#ff7c6e);--rbg:light-dark(#fde7e4,#3b1c19);
+--line:light-dark(#e0e6e1,#2c3632);--grid:light-dark(#e9efeb,#25302b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.wrap{max-width:1000px;margin:0 auto}
+header{background:var(--g);color:#fff;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:24px 24px}
+header h1{font-size:clamp(30px,5vw,46px)}
+header p{margin:8px 0 0;max-width:62ch;opacity:.95}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;max-width:1000px;margin:0 auto;padding:10px max(4vw,14px)}
+.tabs button,.sub button{flex:none;min-height:44px;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 16px;font:800 15px Nunito,sans-serif;cursor:pointer}
+.tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 16px}
+.sub button{border-radius:12px}.sub button.on{background:var(--y);color:#18302a;border-color:var(--y)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:16px 18px}
+.card h3{font-size:20px;color:var(--g);margin-bottom:8px}
+.card ul,.card ol{margin:0;padding-left:20px}.card li{margin:4px 0}
+.card.y{background:var(--ybg);border-color:var(--y)}
+b.k{color:var(--g)}
+.ex{font-family:Fredoka,sans-serif;font-size:18px;background:var(--gbg);border-radius:12px;padding:8px 12px;margin:8px 0}
+.trainer{background:var(--paper);border:3px solid var(--g);border-radius:22px;padding:18px 20px;margin-top:16px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pill{background:var(--gbg);color:var(--g);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px}
+.qtext{font-size:20px;font-weight:800;margin:6px 0 12px}
+.ansrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.a{font:700 20px Nunito,sans-serif;width:180px;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--bg);color:var(--ink)}
+.unit{font-weight:800;font-size:18px}
+.btn{min-height:46px;border:0;border-radius:12px;padding:8px 18px;font:800 16px Nunito,sans-serif;cursor:pointer;background:var(--g);color:#fff}
+.btn.y{background:var(--y);color:#18302a}.btn.ghost{background:var(--line);color:var(--ink)}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:700;display:none}
+.fb.show{display:block}.fb.ok{background:var(--gbg);color:var(--g)}.fb.no{background:var(--rbg);color:var(--r)}
+.steps{margin-top:10px;background:var(--ybg);border-radius:12px;padding:12px 14px;display:none}
+.steps.show{display:block}.steps ol{margin:0;padding-left:20px}
+.choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.ch{min-height:48px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:800 18px Nunito,sans-serif;cursor:pointer}
+.ch.good{background:var(--gbg);border-color:var(--g)}.ch.bad{background:var(--rbg);border-color:var(--r)}
+.chart{width:100%;max-width:620px;height:auto;display:block;margin:6px 0 10px;background:var(--paper);border-radius:12px}
+.chart text{fill:var(--ink);font:13px Nunito,sans-serif}
+.chart .gl{stroke:var(--grid)}.chart .ax{stroke:var(--ink);stroke-width:1.5}
+.task{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:12px}
+.task h3{font-size:18px;color:var(--g)}
+.task p{margin:6px 0}
+.sol{display:none;background:var(--ybg);border-radius:12px;padding:10px 14px;margin-top:8px}
+.sol.show{display:block}
+.builder{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:10px 0}
+.col{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px}
+.barbox{height:180px;width:44px;border-bottom:2px solid var(--ink);display:flex;align-items:flex-end;background:repeating-linear-gradient(to top,var(--grid) 0 1px,transparent 1px 18px)}
+.bar{width:100%;background:var(--g);border-radius:6px 6px 0 0;transition:height .15s}
+.col button{width:40px;min-height:36px;border:0;border-radius:10px;background:var(--line);color:var(--ink);font:800 18px Nunito,sans-serif;cursor:pointer}
+.col .v{font-weight:800}
+.score{position:sticky;top:66px;z-index:4;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;margin-bottom:12px;font-weight:800;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.final{display:none;text-align:center;border:3px solid var(--y);background:var(--paper);border-radius:20px;padding:20px;margin-top:12px}
+.final.show{display:block}.final b{font-family:Fredoka,sans-serif;font-size:42px;color:var(--g);display:block}
+.note{color:var(--soft);font-size:14px}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:28px 16px}
+@media(max-width:600px){input.a{width:140px}.col{width:52px}.barbox{width:36px}}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Skala, zaokrąglanie i wykresy</h1>
+<p>Marysia, tu ćwiczysz wszystko z kart pracy nr 8 i 9. W każdym dziale masz najpierw „jak to zrobić”, a potem trening, w którym zadania się nie kończą: klikasz „Następne” i dostajesz nowe liczby.</p>
+</div></header>
+<nav><div class="tabs" id="tabs"></div></nav>
+<main class="band"><div class="wrap" id="main"></div></main>
+<footer>Na podstawie kart pracy kl. 6 nr 8 i 9 · strona zrobiona dla Marysi</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=n=>{const s=(+n.toFixed(6)).toString().split(".");s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g," ");return s.join(",")};
+const fmtD=(n,d)=>{const s=n.toFixed(d).split(".");s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g," ");return s.join(",")};
+const num=s=>parseFloat(String(s).replace(/\s| /g,"").replace(",","."));
+const hhmm=s=>{const m=String(s).trim().replace(".",":").match(/^(\d{1,2}):?(\d{2})$/);return m?(+m[1])*60+(+m[2]):NaN};
+const tstr=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
+
+/* ---------- GENERATORY ---------- */
+const SCALES=[1000,2000,5000,10000,20000,25000,40000,50000,100000,200000,250000,400000,500000,1000000,2000000];
+function genSkala(){
+  const S=pick(SCALES),k=rnd(1,9),cm=S*k,t=rnd(1,4);
+  const useKm=S>=100000;const real=useKm?cm/100000:cm/100;const u=useKm?"km":"m";
+  const one=S>=100000?fmt(S/100000)+" km":fmt(S/100)+" m";
+  if(t===1)return{q:`Mapa w skali 1 : ${fmt(S)}. Odcinek na mapie ma ${k} cm. Ile to w terenie?`,ans:real,unit:u,
+    steps:[`1 cm na mapie = ${fmt(S)} cm w terenie = <b>${one}</b>`,`${k} cm to ${k} razy więcej: ${k} · ${one} = <b>${fmt(real)} ${u}</b>`]};
+  if(t===2)return{q:`Mapa w skali 1 : ${fmt(S)}. W terenie odległość wynosi ${fmt(real)} ${u}. Ile centymetrów to na mapie?`,ans:k,unit:"cm",
+    steps:[`1 cm na mapie = <b>${one}</b> w terenie`,`Ile razy ${one} mieści się w ${fmt(real)} ${u}? ${fmt(real)} ${u} : ${one} = <b>${k} cm</b>`]};
+  if(t===3)return{q:`Na mapie 1 cm odpowiada ${one} w terenie. Uzupełnij skalę: 1 : ?`,ans:S,unit:"",pre:"1 :",
+    steps:[`Zamień ${one} na centymetry: ${S>=100000?"1 km = 100 000 cm":"1 m = 100 cm"}`,`${one} = <b>${fmt(S)} cm</b>, więc skala to <b>1 : ${fmt(S)}</b>`]};
+  return{q:`Mapa w skali 1 : ${fmt(S)}. Ile metrów w terenie to 1 cm na mapie?`,ans:S/100,unit:"m",
+    steps:[`1 cm na mapie = ${fmt(S)} cm w terenie`,`Skreśl dwa zera (bo 1 m = 100 cm): <b>${fmt(S/100)} m</b>`]};
+}
+const PLACES=[["dziesiątek",10],["setek",100],["tysięcy",1000]];
+function genZaokr(){
+  if(Math.random()<.5){
+    const p=pick(PLACES),n=rnd(p[1]*1.2,p[1]*99);
+    const r=Math.round(n/p[1])*p[1];const s=String(n);const pos=s.length-String(p[1]).length+1;const dig=s[pos];
+    return{q:`Zaokrąglij ${fmt(n)} do ${p[0]}.`,ans:r,unit:"",pre:"≈",
+      steps:[`Do ${p[0]} – patrzymy na cyfrę <b>zaraz za</b> miejscem ${p[0]}: to <b>${dig}</b>`,dig>=5?`${dig} to 5 lub więcej → zaokrąglamy <b>w górę</b>`:`${dig} to mniej niż 5 → zaokrąglamy <b>w dół</b>`,`Wynik: ${fmt(n)} ≈ <b>${fmt(r)}</b>`]};
+  }
+  const d=pick([[0,"jedności"],[1,"części dziesiątych"],[2,"części setnych"]]);
+  const dec=rnd(3,4),m=rnd(1000,999999),n=m/Math.pow(10,dec);
+  const r=Math.round(m/Math.pow(10,dec-d[0]))/Math.pow(10,d[0]);const s=n.toFixed(dec);const comma=s.indexOf(".");const dig=s[comma+1+d[0]]||"0";
+  return{q:`Zaokrąglij ${fmt(n)} do ${d[1]}.`,ans:r,unit:"",pre:"≈",show:d[0],
+    steps:[d[0]===0?"Do jedności – zostawiamy tylko liczbę przed przecinkiem":d[0]===1?"Do części dziesiątych – zostaje <b>1 cyfra</b> po przecinku":"Do części setnych – zostają <b>2 cyfry</b> po przecinku",`Patrzymy na następną cyfrę: <b>${dig}</b> → ${dig>=5?"w górę":"w dół"}`,`Wynik: <b>${fmtD(r,d[0])}</b>${d[0]&&/0$/.test(r.toFixed(d[0]))?" – zero na końcu zostawiamy!":""}`]};
+}
+function lineChart(pts,xl,yl,max){
+  const W=600,H=300,L=46,R=16,T=20,B=40,n=pts.length;
+  const x=i=>L+i*(W-L-R)/(n-1),y=v=>H-B-v*(H-T-B)/max;
+  let g="";for(let v=0;v<=max;v+=2)g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/>${v%4===0?`<text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`:""}`;
+  pts.forEach((p,i)=>g+=`<line class="gl" x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H-B}"/><text x="${x(i)}" y="${H-B+18}" text-anchor="middle">${p[0]}</text>`);
+  g+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}"/><line class="ax" x1="${L}" x2="${L}" y1="${T}" y2="${H-B}"/>`;
+  g+=`<polyline fill="none" stroke="#ef5b4c" stroke-width="3" points="${pts.map((p,i)=>x(i)+","+y(p[1])).join(" ")}"/>`;
+  g+=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[1])}" r="4.5" fill="#ef5b4c"/>`).join("");
+  g+=`<text x="${L}" y="12">${yl}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${xl}</text>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="wykres">${g}</svg>`;
+}
+function barChart(cats,vals,max,yl){
+  const W=600,H=280,L=46,R=16,T=20,B=40,n=cats.length,bw=(W-L-R)/n;
+  const y=v=>H-B-v*(H-T-B)/max;let g="";const st=max>20?5:max>10?2:1;
+  for(let v=0;v<=max;v+=st)g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  cats.forEach((c,i)=>{const x0=L+i*bw+bw*.2;g+=`<rect x="${x0}" y="${y(vals[i])}" width="${bw*.6}" height="${H-B-y(vals[i])}" rx="4" fill="#1d6b52"/><text x="${x0+bw*.3}" y="${H-B+18}" text-anchor="middle">${c}</text>`});
+  g+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}"/><line class="ax" x1="${L}" x2="${L}" y1="${T}" y2="${H-B}"/><text x="${L}" y="12">${yl}</text>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="diagram słupkowy">${g}</svg>`;
+}
+function genWykres(){
+  const t=rnd(1,4);
+  if(t===1){
+    const hrs=[6,8,10,12,14,16,18,20,22];let v=rnd(1,4);const pts=hrs.map((h,i)=>{if(i>0)v=Math.max(0,Math.min(16,v+(i<5?rnd(0,4):rnd(-4,1))));return[h+":00",v]});
+    let mi=0;pts.forEach((p,i)=>{if(p[1]>pts[mi][1])mi=i});const uniq=pts.filter(p=>p[1]===pts[mi][1]).length===1;
+    const sub=uniq?rnd(1,3):rnd(1,2);
+    if(sub===1){const i=rnd(0,8);return{chart:lineChart(pts,"godzina","temperatura [°C]",16),q:`Jaka była temperatura o godzinie ${pts[i][0]}?`,ans:pts[i][1],unit:"°C",steps:[`Znajdź ${pts[i][0]} na osi poziomej`,`Idź w górę do kropki i w lewo do osi temperatury: <b>${pts[i][1]} °C</b>`,"Pamiętaj: jedna kratka w pionie to 2 °C"]}}
+    if(sub===2){const a=rnd(0,4),b=rnd(a+2,8);const d=pts[b][1]-pts[a][1];return{chart:lineChart(pts,"godzina","temperatura [°C]",16),q:`O ile stopni zmieniła się temperatura od ${pts[a][0]} do ${pts[b][0]}? (spadek wpisz z minusem)`,ans:d,unit:"°C",steps:[`O ${pts[a][0]}: ${pts[a][1]} °C, o ${pts[b][0]}: ${pts[b][1]} °C`,`Odejmij: ${pts[b][1]} − ${pts[a][1]} = <b>${d}</b>`]}}
+    return{chart:lineChart(pts,"godzina","temperatura [°C]",16),q:"O której godzinie zanotowano najwyższą temperaturę? (wpisz np. 14:00)",ans:pts[mi][0],time:true,unit:"",steps:["Szukaj najwyżej położonej kropki",`To ${pts[mi][1]} °C o godzinie <b>${pts[mi][0]}</b>`]};
+  }
+  if(t===2){
+    const cats=["pon","wt","śr","czw","pt"];const vals=cats.map(()=>rnd(2,18));const sub=rnd(1,3);
+    const ch=barChart(cats,vals,20,"liczba książek");
+    if(sub===1){const i=rnd(0,4);return{chart:ch,q:`Diagram pokazuje, ile książek wypożyczono w bibliotece. Ile wypożyczono ${["w poniedziałek","we wtorek","w środę","w czwartek","w piątek"][i]}?`,ans:vals[i],unit:"",steps:["Znajdź słupek tego dnia",`Czubek słupka jest na wysokości <b>${vals[i]}</b> (jedna kratka = 1)`]}}
+    if(sub===2){const s=vals.reduce((a,b)=>a+b,0);return{chart:ch,q:"Ile książek wypożyczono razem przez cały tydzień?",ans:s,unit:"",steps:["Odczytaj każdy słupek: "+vals.join(", "),`Dodaj: ${vals.join(" + ")} = <b>${s}</b>`]}}
+    const a=rnd(0,4);let b=rnd(0,4);while(b===a)b=rnd(0,4);const d=Math.abs(vals[a]-vals[b]);const D=["w poniedziałek","we wtorek","w środę","w czwartek","w piątek"];
+    return{chart:ch,q:`O ile książek więcej wypożyczono ${vals[a]>=vals[b]?D[a]:D[b]} niż ${vals[a]>=vals[b]?D[b]:D[a]}?`,ans:d,unit:"",steps:[`${D[a]}: ${vals[a]}, ${D[b]}: ${vals[b]}`,`Odejmij większą minus mniejszą: <b>${d}</b>`]};
+  }
+  if(t===3){
+    const travel=rnd(8,20),step=pick([15,20]),start=pick([7*60+55,8*60,8*60+10,8*60+15,8*60+30]);
+    const deps=[];for(let m=6*60+(step===15?5:10);m<=9*60;m+=step)deps.push(m);
+    const ok=deps.filter(m=>m+travel<=start);const best=ok[ok.length-1];
+    return{q:`Autobus jedzie do szkoły ${travel} minut. Lekcje zaczynają się o ${tstr(start)}. Autobusy odjeżdżają o: ${deps.filter(m=>m>=7*60).map(tstr).join(", ")}. Którym najpóźniejszym autobusem trzeba pojechać?`,ans:tstr(best),time:true,unit:"",
+      steps:[`Odejmij czas jazdy od godziny lekcji: ${tstr(start)} − ${travel} min = <b>${tstr(start-travel)}</b>`,`Trzeba wyjechać najpóźniej o ${tstr(start-travel)}. Najpóźniejszy autobus <b>nie później</b> niż to: <b>${tstr(best)}</b>`]};
+  }
+  const items=[["rower",rnd(20,40)+rnd(0,9)/10,rnd(15,30)],["hulajnoga",rnd(10,25)+rnd(0,9)/10,rnd(8,20)],["kajak",rnd(40,60),rnd(30,45)]];
+  const it=pick(items);const days=rnd(2,3);const total=+(it[1]+it[2]*(days-1)).toFixed(2);
+  return{q:`Wypożyczalnia: ${it[0]} – pierwsza doba ${fmtD(it[1],2)} zł, każda następna doba ${fmtD(it[2],2)} zł. Ile kosztuje wypożyczenie na ${days} doby?`,ans:total,unit:"zł",
+    steps:[`Pierwsza doba: ${fmtD(it[1],2)} zł`,`Pozostałe ${days-1} doby: ${days-1} · ${fmtD(it[2],2)} zł`,`Razem: <b>${fmtD(total,2)} zł</b>`]};
+}
+const GEN={skala:genSkala,zaokr:genZaokr,wykres:genWykres};
+
+/* ---------- TRENER ---------- */
+function trainer(host,gen,key){
+  let ok=0,all=0,streak=0,cur;
+  host.innerHTML=`<div class="trainer"><div class="top"><h3>Trening</h3><span class="pill" data-st>0 / 0 · seria 0</span></div><div data-body></div></div>`;
+  const body=host.querySelector("[data-body]"),st=host.querySelector("[data-st]");
+  function next(){
+    cur=gen();
+    body.innerHTML=`${cur.chart||""}<p class="qtext">${cur.q}</p><div class="ansrow">${cur.pre?`<span class="unit">${cur.pre}</span>`:""}<input class="a" inputmode="${cur.time?"text":"decimal"}" aria-label="odpowiedź" autocomplete="off">${cur.unit?`<span class="unit">${cur.unit}</span>`:""}<button class="btn" data-c>Sprawdź</button><button class="btn ghost" data-h>Podpowiedź</button></div><div class="fb"></div><div class="steps"><ol>${cur.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div><div class="ansrow" style="margin-top:12px"><button class="btn y" data-n>Następne zadanie →</button></div>`;
+    const inp=body.querySelector("input"),fb=body.querySelector(".fb"),steps=body.querySelector(".steps");let done=false;
+    const check=()=>{if(done||!inp.value.trim())return;done=true;all++;
+      const good=cur.time?hhmm(inp.value)===hhmm(cur.ans):Math.abs(num(inp.value)-cur.ans)<1e-9;
+      const shown=cur.time?cur.ans:(cur.show!=null?fmtD(cur.ans,cur.show):fmt(cur.ans));
+      if(good){ok++;streak++;fb.className="fb show ok";fb.textContent=streak>=3?`Super! Seria ${streak} z rzędu!`:"Dobrze!"}
+      else{streak=0;fb.className="fb show no";fb.innerHTML=`Nie tym razem. Poprawna odpowiedź: <b>${cur.pre&&cur.pre!=="≈"?cur.pre+" ":""}${shown}${cur.unit?" "+cur.unit:""}</b>. Zobacz, jak to policzyć:`;steps.classList.add("show")}
+      st.textContent=`${ok} / ${all} · seria ${streak}`;inp.disabled=true;body.querySelector("[data-n]").focus()};
+    body.querySelector("[data-c]").onclick=check;inp.onkeydown=e=>{if(e.key==="Enter")done?next():check()};
+    body.querySelector("[data-h]").onclick=()=>steps.classList.add("show");
+    body.querySelector("[data-n]").onclick=next;
+  }
+  next();
+}
+
+/* ---------- BUDOWNICZY DIAGRAMU ---------- */
+function builder(host,cats,target,max,yl,title){
+  const v=cats.map(()=>0),px=180/max;
+  host.innerHTML=`<div class="card"><h3>${title}</h3><p class="note">Ustaw wysokość każdego słupka przyciskami + i −. Oś: ${yl}, jedna kratka = ${max/10}.</p><div class="builder">${cats.map((c,i)=>`<div class="col"><span class="v" data-v="${i}">0</span><div class="barbox"><div class="bar" data-b="${i}" style="height:0"></div></div><b>${c}</b><button data-p="${i}" aria-label="więcej ${c}">+</button><button data-m="${i}" aria-label="mniej ${c}">−</button></div>`).join("")}</div><button class="btn" data-ck>Sprawdź diagram</button><div class="fb"></div></div>`;
+  const step=max/10;const upd=i=>{host.querySelector(`[data-v="${i}"]`).textContent=v[i];host.querySelector(`[data-b="${i}"]`).style.height=v[i]*px+"px"};
+  host.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const i=+b.dataset.p;v[i]=Math.min(max,v[i]+(max>10?1:1));upd(i)});
+  host.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const i=+b.dataset.m;v[i]=Math.max(0,v[i]-1);upd(i)});
+  host.querySelector("[data-ck]").onclick=()=>{const fb=host.querySelector(".fb");const bad=cats.filter((c,i)=>v[i]!==target[i]);
+    fb.className="fb show "+(bad.length?"no":"ok");fb.textContent=bad.length?`Jeszcze popraw: ${bad.join(", ")}.`:"Brawo! Diagram jest dobry."};
+}
+
+/* ---------- TREŚCI ---------- */
+const VIEWS={
+skala:{title:"Skala na mapie",html:`
+<div class="grid">
+<div class="card"><h3>Co znaczy skala 1 : 20 000?</h3><p><b class="k">1 cm na mapie</b> to <b class="k">20 000 cm w terenie</b>.</p><p>Wszystko w terenie jest 20 000 razy większe niż na mapie.</p></div>
+<div class="card y"><h3>Sztuczka z zerami</h3><ul><li>skreśl <b>2 zera</b> → masz <b>metry</b><br>1 : 20 000 → 1 cm = <b>200 m</b></li><li>skreśl <b>5 zer</b> → masz <b>kilometry</b><br>1 : 400 000 → 1 cm = <b>4 km</b></li></ul></div>
+<div class="card"><h3>Jednostki</h3><ul><li>1 m = 100 cm</li><li>1 km = 1000 m = 100 000 cm</li></ul></div>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="card"><h3>Z mapy na teren</h3><ol><li>Sprawdź, ile to 1 cm.</li><li>Pomnóż przez liczbę centymetrów.</li></ol><div class="ex">1 : 30 000, 4 cm<br>1 cm = 300 m → 4 · 300 = 1200 m</div></div>
+<div class="card"><h3>Z terenu na mapę</h3><ol><li>Sprawdź, ile to 1 cm.</li><li>Podziel odległość przez to.</li></ol><div class="ex">1 : 30 000, 1800 m<br>1 cm = 300 m → 1800 : 300 = 6 cm</div></div>
+<div class="card"><h3>Jaka to skala?</h3><ol><li>Zamień odległość w terenie na <b>centymetry</b>.</li><li>Tyle wynosi liczba po „1 :”.</li></ol><div class="ex">1 cm to 200 m<br>200 m = 20 000 cm → 1 : 20 000</div></div>
+</div>
+<div class="card y" style="margin-top:14px"><h3>Pułapka!</h3><p>Uważaj na jednostki w odpowiedziach: 200 m = 0,2 km = 20 000 cm. Np. „0,02 km” to <b>nie</b> to samo co 200 m!</p></div>
+<div data-tr></div>`},
+zaokr:{title:"Zaokrąglanie liczb",html:`
+<div class="grid">
+<div class="card y"><h3>Złota zasada</h3><p>Patrz na cyfrę <b>zaraz za</b> miejscem, do którego zaokrąglasz:</p><ul><li><b>0, 1, 2, 3, 4</b> → w dół</li><li><b>5, 6, 7, 8, 9</b> → w górę</li></ul><p>Zamiast = piszemy <b>≈</b> (w przybliżeniu).</p></div>
+<div class="card"><h3>Liczby całkowite</h3><div class="ex">7628 do dziesiątek → patrz na 8 → <b>7630</b></div><div class="ex">7628 do setek → patrz na 2 → <b>7600</b></div><div class="ex">1628 do tysięcy → patrz na 6 → <b>2000</b></div></div>
+<div class="card"><h3>Ułamki dziesiętne</h3><ul><li>do <b>jedności</b> – nic po przecinku</li><li>do <b>części dziesiątych</b> – 1 cyfra po przecinku</li><li>do <b>części setnych</b> – 2 cyfry po przecinku</li></ul><div class="ex">36,2473 do setnych → <b>36,25</b></div><div class="ex">6,972 do dziesiątych → <b>7,0</b> (zero zostaje!)</div></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Zadanie „od tyłu” (czekolada)</h3><p>Cena zaokrąglona do dziesiątek groszy to 5,60 zł. Jaka mogła być prawdziwa cena?</p><p>Najmniejsza: <b>5,55 zł</b> (zaokrągla się w górę). Największa: <b>5,64 zł</b> (zaokrągla się w dół). Czyli: 5,55; 5,56; 5,57; 5,58; 5,59; 5,60; 5,61; 5,62; 5,63; 5,64 zł.</p></div>
+<div data-tr></div>`},
+wykres:{title:"Wykresy, diagramy i tabele",html:`
+<div class="grid">
+<div class="card"><h3>Jak czytać wykres</h3><ol><li>Przeczytaj, co jest na <b>osi poziomej</b> (np. godzina), a co na <b>pionowej</b> (np. temperatura).</li><li>Sprawdź, ile jest warta <b>jedna kratka</b>.</li><li>Znajdź punkt: w górę od osi poziomej, potem w lewo do osi pionowej.</li></ol></div>
+<div class="card"><h3>Typowe pytania</h3><ul><li><b>najwyższa / najniższa</b> wartość – najwyższy / najniższy punkt</li><li><b>rośnie</b> – linia idzie w górę, <b>maleje</b> – w dół</li><li><b>o ile zmieniła się</b> – odejmij dwie wartości</li><li><b>jak długo</b> – policz godziny między dwoma punktami</li></ul></div>
+<div class="card"><h3>Diagram słupkowy</h3><ul><li>Każdy słupek to jedna rzecz (klasa, ocena, dzień).</li><li>Wysokość słupka = liczba.</li><li>Słupki są tej samej szerokości i mają odstępy.</li><li>Najpierw ustal podziałkę na osi.</li></ul></div>
+<div class="card y"><h3>Rozkład jazdy</h3><p>Godzina zajęć <b>minus</b> czas jazdy = najpóźniejszy wyjazd. Potem szukasz autobusu, który odjeżdża <b>nie później</b>.</p><div class="ex">lekcje 8:15, jazda 12 min → 8:03 → autobus <b>7:50</b> (8:05 to za późno!)</div></div>
+<div class="card"><h3>Tabela z cenami</h3><p>Uważnie wybierz <b>wiersz</b> (która rzecz) i <b>kolumnę</b> (która doba). Potem dodawaj.</p><div class="ex">wiertarka 2 doby: 39,50 + 37,53 = 77,03 zł</div></div>
+</div>
+<div data-b1 style="margin-top:14px"></div>
+<div data-tr></div>`}
+};
+
+const TASKS8=[
+["1","Mapa: 1 cm to 200 m w terenie. Jaka to skala? (A 1:20 000, B 1:2000, C 1:200, D 1:200 000)","200 m = 20 000 cm, więc skala <b>1 : 20 000 – odpowiedź A</b>."],
+["2","Skala 1 : 40 000. Czy 5 cm na mapie to 2000 m w terenie?","1 cm = 40 000 cm = 400 m, więc 5 cm = 5 · 400 = 2000 m. <b>A – TAK, uzasadnienie 3</b>."],
+["3","Skala 1 : 400 000. „1 cm to 4 km” i „20 km to 5 cm na mapie” – prawda czy fałsz?","1 cm = 400 000 cm = 4 km → <b>prawda</b>. 20 km : 4 km = 5 → 5 cm → <b>prawda</b>."],
+["4","Skala 1 : 2 000 000. Na mapie 2 cm. Ile km w terenie?","1 cm = 2 000 000 cm = 20 km, więc 2 cm = <b>40 km</b>."],
+["5","Skala 1 : 20 000, odcinek 1 cm. Ile to w terenie? (A 2 km, B 200 m, C 0,02 km, D 200 cm)","1 cm = 20 000 cm = <b>200 m – odpowiedź B</b>. (C to 20 m, a D to 2 m – pułapki!)"],
+["6","Odcinek AB ma w terenie 520 m, a na rysunku ma 1 cm. Jaka skala?","520 m = 52 000 cm, więc skala <b>1 : 52 000 – odpowiedź D</b>. (Zmierz odcinek linijką – ma 1 cm.)"],
+["7","Skala 1 : 30 000. a) 4 cm na mapie – ile metrów? b) 1800 m – ile cm na mapie?","1 cm = 300 m. a) 4 · 300 = <b>1200 m</b>. b) 1800 : 300 = <b>6 cm</b>."],
+["8","Zaokrąglij do dziesiątek: 2354, 785, 47.","2354 ≈ <b>2350</b> (4 → w dół), 785 ≈ <b>790</b> (5 → w górę), 47 ≈ <b>50</b> (7 → w górę)."],
+["9","Zaokrąglij 7628 do dziesiątek i do setek.","do dziesiątek: <b>7630</b>; do setek: <b>7600</b>."],
+["10","1628 do setek (A 1600 / B 1630) i do tysięcy (C 2000 / D 1600).","Do setek: patrz na 2 → <b>1600 – A</b>. Do tysięcy: patrz na 6 → <b>2000 – C</b>."],
+["11","6,972 do części dziesiątych (A 6,9 / B 7,0 / C 6,97 / D 6,10).","Zostaje 1 cyfra po przecinku, następna to 7 → w górę: 6,9 → 7,0. <b>Odpowiedź B</b>."],
+["12","36,2473 do jedności i do części setnych.","do jedności: <b>36</b>; do setnych: 36,24|73 → 7 → w górę → <b>36,25</b>."],
+["13","Czekolada w zaokrągleniu do dziesiątek groszy kosztuje 5,60 zł. Jaka mogła być cena?","Od <b>5,55 zł do 5,64 zł</b>: 5,55; 5,56; 5,57; 5,58; 5,59; 5,60; 5,61; 5,62; 5,63; 5,64 zł."]
+];
+const TASKS9=[
+["3","Wykres temperatury od 6:00 do 4:00. Ile stopni o 16:00? Najwyższa czy najniższa?","O 16:00 kropka jest najwyżej: <b>8 °C – najwyższa</b> temperatura."],
+["4","Wykres kwietniowego dnia: temperatura o 8:00, najwyższa temperatura i godzina, ile godzin ogrzewanie było wyłączone (gdy co najmniej 14 °C)?","8:00 → <b>4 °C</b>. Najwyższa <b>17 °C o 14:00</b>. Co najmniej 14 °C od 11:00 do 17:00 → <b>6 godzin</b>."],
+["5","Wykres prędkości skutera. „Wyruszył w drogę powrotną o 11:20” i „Postój trwał 40 min”.","Prędkość 0 (postój) od ok. 10:20 do 11:00, ruszył z powrotem ok. 11:00 → pierwsze zdanie <b>fałsz</b>, postój 40 min → <b>prawda</b>."],
+["6","Wiertarka na 2 doby i wyrzynarka na 1 dobę. Ile zapłacił?","Wiertarka: 39,50 + 37,53 = 77,03 zł. Wyrzynarka: 62 zł. Razem <b>139,03 zł</b>."],
+["7","Akcje Alfa i Beta. a) ceny 27 IV, b) 11–18 V rosły czy malały, c) kiedy kupić i sprzedać Betę, zysk na 100 akcjach?","a) Alfa <b>6 zł</b>, Beta <b>12 zł</b>. b) obie <b>malały</b>. c) kupić <b>20 IV</b> (8 zł), sprzedać <b>4 V lub 11 V</b> (14 zł): zysk 6 zł · 100 = <b>600 zł</b>."],
+["8","Autobus jedzie 12 min. Lekcje we wtorek o 8:15, koło w sobotę o 9:15. Którym najpóźniejszym autobusem?","Wtorek: 8:15 − 12 min = 8:03 → autobus <b>7:50</b>. Sobota: 9:15 − 12 min = 9:03 → autobus <b>9:00</b>."]
+];
+
+function taskList(list){return list.map(t=>`<div class="task"><h3>Zadanie ${t[0]}</h3><p>${t[1]}</p><button class="btn ghost" data-sol>Pokaż rozwiązanie</button><div class="sol">${t[2]}</div></div>`).join("")}
+
+/* ---------- WIDOKI ---------- */
+const TABS=[["skala","Skala"],["zaokr","Zaokrąglanie"],["wykres","Wykresy i tabele"],["karty","Zadania z kart"],["test","Sprawdzian próbny"]];
+const tabs=$("#tabs"),main=$("#main");
+tabs.innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("");
+
+function show(id){
+  tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===id));
+  if(VIEWS[id]){main.innerHTML=`<h2>${VIEWS[id].title}</h2>`+VIEWS[id].html;trainer(main.querySelector("[data-tr]"),GEN[id]);
+    if(id==="wykres")builder(main.querySelector("[data-b1]"),["6a","6b","6c","6d"],[6,16,20,18],20,"liczba książek","Narysuj diagram (karta 9, zad. 1): 6a – 6 książek, 6b – 16, 6c – 20, 6d – 18");}
+  if(id==="karty"){
+    main.innerHTML=`<h2>Zadania z kart pracy</h2><p class="note">Najpierw rozwiąż sama na kartce, potem sprawdź rozwiązanie.</p><div class="sub"><button class="on" data-k="8">Karta 8 – skala i zaokrąglanie</button><button data-k="9">Karta 9 – wykresy</button></div><div data-kl></div>`;
+    const kl=main.querySelector("[data-kl]");
+    const draw=k=>{main.querySelectorAll("[data-k]").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+      kl.innerHTML=k==="8"?taskList(TASKS8):`<div data-bA></div><div data-bB style="margin:12px 0"></div>`+taskList(TASKS9);
+      if(k==="9"){builder(kl.querySelector("[data-bA]"),["6a","6b","6c","6d"],[6,16,20,18],20,"liczba książek","Zadanie 1 – diagram wypożyczonych książek");
+        builder(kl.querySelector("[data-bB]"),["6","5","4","3","2","1"],[1,4,6,6,3,2],10,"liczba uczniów","Zadanie 2 – oceny z klasówki (6:1, 5:4, 4:6, 3:6, 2:3, 1:2)")}
+      kl.querySelectorAll("[data-sol]").forEach(b=>b.onclick=()=>{b.nextElementSibling.classList.add("show");b.remove()})};
+    main.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>draw(b.dataset.k));draw("8");
+  }
+  if(id==="test")test();
+}
+
+function test(){
+  const N=15,qs=[];for(let i=0;i<N;i++)qs.push(GEN[["skala","zaokr","wykres"][i%3]]());
+  qs.sort(()=>Math.random()-.5);let ok=0,done=0;
+  main.innerHTML=`<h2>Sprawdzian próbny</h2><p class="note">15 losowych zadań ze wszystkich działów. Za każdym razem inne liczby.</p><div class="score"><span data-s>0 / ${N}</span></div>`+
+   qs.map((q,i)=>`<div class="task" data-i="${i}"><h3>Zadanie ${i+1}</h3>${q.chart||""}<p class="qtext">${q.q}</p><div class="ansrow">${q.pre?`<span class="unit">${q.pre}</span>`:""}<input class="a" inputmode="${q.time?"text":"decimal"}" aria-label="odpowiedź" autocomplete="off">${q.unit?`<span class="unit">${q.unit}</span>`:""}<button class="btn" data-c>Sprawdź</button></div><div class="fb"></div><div class="steps"><ol>${q.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div></div>`).join("")+
+   `<div class="final" data-f></div><div class="ansrow" style="margin-top:12px"><button class="btn y" data-new>Nowy sprawdzian</button></div>`;
+  main.querySelectorAll("[data-i]").forEach(box=>{const q=qs[+box.dataset.i],inp=box.querySelector("input"),fb=box.querySelector(".fb");let d=false;
+    const ck=()=>{if(d||!inp.value.trim())return;d=true;done++;inp.disabled=true;
+      const good=q.time?hhmm(inp.value)===hhmm(q.ans):Math.abs(num(inp.value)-q.ans)<1e-9;
+      const shown=q.time?q.ans:(q.show!=null?fmtD(q.ans,q.show):fmt(q.ans));
+      if(good){ok++;fb.className="fb show ok";fb.textContent="Dobrze!"}else{fb.className="fb show no";fb.innerHTML=`Poprawnie: <b>${shown}${q.unit?" "+q.unit:""}</b>`;box.querySelector(".steps").classList.add("show")}
+      main.querySelector("[data-s]").textContent=`${ok} / ${N} (sprawdzone: ${done})`;
+      if(done===N){const f=main.querySelector("[data-f]"),p=ok/N;f.classList.add("show");f.innerHTML=`<b>${ok} / ${N}</b><p>${p>=.9?"Rewelacja! Jesteś gotowa na sprawdzian.":p>=.7?"Bardzo dobrze! Popraw jeszcze błędy.":p>=.5?"Nieźle! Poćwicz w treningu dział, w którym były błędy.":"Wróć do „jak to zrobić” i potrenuj – dasz radę!"}</p>`;f.scrollIntoView({behavior:"smooth",block:"center"})}};
+    box.querySelector("[data-c]").onclick=ck;inp.onkeydown=e=>{if(e.key==="Enter")ck()}});
+  main.querySelector("[data-new]").onclick=test;
+}
+
+tabs.querySelectorAll("button").forEach(b=>b.onclick=()=>{show(b.dataset.t);window.scrollTo({top:document.querySelector("nav").offsetTop,behavior:"smooth"})});
+show("skala");
+}
+</script>
+</body>
+</html>
