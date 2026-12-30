@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miary krok po kroku</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#3a1d10;font:700 21px/1.4 Nunito,system-ui,sans-serif;min-height:100vh}
+main{max-width:680px;margin:0 auto;padding:18px 18px 40px}
+h1,h2,.t{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.15;margin:0}
+h1{font-size:40px;margin-bottom:6px}.t{font-size:31px;font-weight:800;text-align:center;margin:14px 0;text-wrap:balance}
+button{font:800 23px "Baloo 2",Nunito,sans-serif;min-height:62px;border-radius:18px;border:3px solid #e6cfb8;background:#fff1d6;color:#3a1d10;padding:10px 20px;cursor:pointer}
+button:focus-visible{outline:4px solid #d02f3f;outline-offset:2px}
+.home{display:grid;gap:14px;margin-top:20px}.home button{text-align:left;padding:18px 20px}.home small{display:block;font:700 17px Nunito,sans-serif}
+.home .ok{border-color:#16703f}.home .ok::after{content:"zrobione";float:right;font:800 17px Nunito,sans-serif;color:#16703f;margin-top:-26px}
+.top{display:flex;gap:10px;align-items:center}.top button{min-height:46px;font-size:18px;padding:6px 14px;background:#fff}
+.pg{flex:1;height:14px;border-radius:7px;background:#ead9c9;overflow:hidden}.pg i{display:block;height:100%;background:#ffc531}
+.pic{display:flex;justify-content:center;align-items:center;gap:20px;min-height:200px;margin:14px 0;flex-wrap:wrap}
+.pic svg{max-width:100%;height:200px}.pic svg text{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;fill:#3a1d10}
+.eq{font:800 clamp(28px,8vw,44px) "Baloo 2",sans-serif;text-align:center}
+.gr{display:grid;gap:3px;background:#e6cfb8;padding:6px;border-radius:12px}.gr i{width:17px;height:17px;border-radius:4px;background:#fff}.gr i.f{background:#6b3a20}.gr.big i{width:min(44px,7vw);height:min(44px,7vw);border-radius:8px}
+.op{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.op .good{background:#16703f;border-color:#16703f;color:#fff}.op .bad{opacity:.35}.op button:disabled{cursor:default}
+.fb{min-height:62px;text-align:center;margin:14px 0}.fb.g{color:#16703f}.fb.b{color:#b3202f}
+.next{width:100%;background:#d02f3f;border-color:#d02f3f;color:#fff;font-size:27px;min-height:70px}
+.next[hidden]{display:none}.task{display:inline-block;background:#ffc531;border-radius:12px;padding:4px 14px;font-size:18px}
+</style>
+</head>
+<body><main id="m"></main>
+<script>
+{
+const M=document.getElementById("m");
+let mem={};try{mem=JSON.parse(localStorage.getItem("miary-v1"))||{}}catch(e){}
+/* obrazki */
+const gr=(n,f,c)=>`<div class="gr ${n<=12?"big":""}" style="grid-template-columns:repeat(${c||(n===24?6:10)},auto)">${Array.from({length:n},(_,i)=>`<i class="${i<f?"f":""}"></i>`).join("")}</div>`;
+const coin=(t,r)=>`<svg viewBox="0 0 200 200" style="height:${r}px"><circle cx="100" cy="100" r="94" fill="#ffc531" stroke="#6b3a20" stroke-width="7"/><text x="100" y="120" text-anchor="middle" font-size="58">${t}</text></svg>`;
+const eq=t=>`<div class="eq">${t}</div>`;
+const clock=(m,l)=>{const a=m/60*2*Math.PI,x=100+82*Math.sin(a),y=100-82*Math.cos(a);let s=`<circle cx="100" cy="100" r="94" fill="#fff" stroke="#6b3a20" stroke-width="7"/>`+(m>=60?`<circle cx="100" cy="100" r="82" fill="#ffc531"/>`:m?`<path d="M100 100V18A82 82 0 ${m>30?1:0} 1 ${x} ${y}z" fill="#ffc531"/>`:"");[15,30,45,60].forEach(k=>{const b=k/60*2*Math.PI;s+=`<path d="M100 100L${100+88*Math.sin(b)} ${100-88*Math.cos(b)}" stroke="#6b3a20" stroke-width="2"/>`});if(l)s+=[[133,72],[133,142],[67,142],[67,72]].map(p=>`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" font-size="26">15</text>`).join("");return `<svg viewBox="0 0 200 200">${s}</svg>`};
+const bag=`<svg viewBox="0 0 110 100"><path d="M28 22h54l5 72H23z" fill="#ffc531"/><path d="M28 22l6-12h42l6 12z" fill="#d02f3f"/><text x="55" y="68" text-anchor="middle" font-size="19">1 kg</text></svg>`;
+const car=`<svg viewBox="0 0 150 90"><path d="M8 66V46l22-5 20-22h46l22 22 24 6v19z" fill="#d02f3f"/><path d="M54 27h18v14H42zM80 27h13l13 14H80z" fill="#fff"/><circle cx="40" cy="68" r="12" fill="#3a1d10"/><circle cx="112" cy="68" r="12" fill="#3a1d10"/></svg>`;
+const ruler=(n,f,u)=>{let s=`<rect x="5" y="40" width="410" height="60" rx="8" fill="#ffc531"/><rect x="10" y="18" width="${f/n*400}" height="14" rx="6" fill="#d02f3f"/>`;for(let i=0;i<=n;i++)s+=`<path d="M${10+i*400/n} 40v26" stroke="#3a1d10" stroke-width="2"/>`;return `<svg viewBox="0 0 420 130" style="height:130px">${s}<text x="210" y="92" text-anchor="middle" font-size="19">${u}</text></svg>`};
+/* ekrany */
+const S=(t,p)=>({t,p}),Q=(t,p,o,c,w,h)=>({t,p,o,c,w,h});
+/* zadanie: x, z, na, ile malych w duzej, w dol?, wyniki, wyjasnienie, obrazek */
+function Z(id,x,A,B,n,dn,o,c,h,p,big,small){const tag=`<span class="task">${id?"Zadanie "+id+" z kartki":"Na rozgrzewkę"}</span><br>`,pc=p||eq(`${x} ${A} = ? ${B}`),br=tag+`${x} ${A} to ile ${B}?`;
+ return[Q(br+"<br>Kawałków będzie więcej czy mniej?",eq(`${A} → ${B}`),["Więcej","Mniej"],dn?0:1,dn?`Tak. ${B} to mały kawałek, więc potrzeba ich więcej.`:`Tak. ${B} to duży kawałek, więc jest ich mniej.`,dn?`Pomyśl o monetach. Zamieniasz duże na małe.`:`Pomyśl o monetach. Zamieniasz małe na duże.`),
+ Q(tag+`Ile ${small} ma 1 ${big}?`,eq(`1 ${big} = ? ${small}`),n[1],n[0],`Tak. 1 ${big} = ${n[1][n[0]]} ${small}`,n[2]),
+ Q(br,pc,o,c,h,(dn?"Mnożysz. ":"Dzielisz. ")+h.replace(/=[^=]*$/,"= ?"))]}
+const KD=[1,["10","100","1000"],"Czekolada: 100 kostek."],DG=[0,["10","100","1000"],"Kostka waży tyle co 10 spinaczy."],KG=[2,["10","100","1000"],"100 kostek, a każda ma 10 g."],TK=[2,["10","100","1000"],"Tona to 1000 torebek cukru."];
+const CMM=[0,["10","100","1000"],"Na linijce w 1 cm jest 10 małych kresek."],DC=[0,["10","100","1000"],"Decymetr to 10 cm, jak szerokość dłoni."],MC=[1,["10","100","1000"],"Jak złotówka i grosze."],KM=[2,["10","100","1000"],"Kilo znaczy tysiąc."];
+const HM=[1,["24","60","100"],"Spójrz na zegar: 15 + 15 + 15 + 15."],DH=[0,["24","60","100"],"Dzień i noc razem."],MS=[1,["24","60","100"],"Tyle samo, ile minut ma godzina."];
+const L=[
+{k:"a",n:"1. Monety",d:"Od tego zacznij",s:[
+S("1 złotówka to 100 groszy. Wartość jest ta sama!",coin("1 zł",170)+gr(100,100)),
+Q("Masz 3 złotówki. Wymieniasz je na grosze. Monet będzie…",coin("1 zł",90).repeat(3),["Więcej","Mniej"],0,"Tak. Grosze są małe, więc jest ich dużo.","Za jedną złotówkę dostaniesz aż 100 groszy."),
+Q("Ile to groszy?",coin("1 zł",90).repeat(3),["30","300","3"],1,"Tak. 100 + 100 + 100 = 300","Każda złotówka to 100 groszy. Dodaj trzy razy."),
+Q("Masz 500 groszy. Wymieniasz je na złotówki. Monet będzie…",coin("gr",60).repeat(5),["Więcej","Mniej"],1,"Tak. Złotówki są duże, więc wystarczy kilka.","Za 100 groszy dostaniesz tylko jedną złotówkę."),
+Q("Ile to złotówek?",eq("500 gr = ? zł"),["5","50","500"],0,"Tak. Z każdych 100 groszy jest 1 zł.","Ile razy 100 mieści się w 500?"),
+S("Na małe kawałki: jest ich więcej, mnożę.<br>Na duże kawałki: jest ich mniej, dzielę.",eq("małe ×&nbsp;&nbsp; duże :")),
+Q("2 złote i 5 groszy. Jak to zapisać?",coin("1 zł",90).repeat(2)+coin("5 gr",70),["2,5 zł","2,05 zł"],1,"Tak. 2,50 zł to byłoby 50 groszy.","W sklepie na metce 2,50 zł to 2 złote i 50 groszy."),
+Q("Która jednostka jest jak złotówka, a która jak grosz?",eq("1 kg = 100 dag"),["kg jak złotówka","dag jak złotówka"],0,"Tak! Kilogram jest duży, dekagram mały.","Duża jest ta, która mieści w sobie 100 małych.")]},
+{k:"b",n:"2. Waga",d:"kg, dag, g, tony",s:[
+S("1 kilogram to czekolada ze 100 kostek. Jedna kostka to 1 dekagram (dag).",gr(100,100)),
+Q("Pół kilograma. Ile to kostek (dag)?",gr(100,50),["5","50","500"],1,"Tak. Połowa ze 100 to 50.","Policz ciemne rzędy. W każdym jest 10."),
+...Z("","2","kg","dag",KD,1,["20","200","2000"],1,"2 · 100 = 200",bag+bag,"kg","dag"),
+S("Kostka, czyli 1 dag, waży 10 gramów (g). 1 gram to mniej więcej spinacz.",gr(10,10)),
+...Z("7a","5","kg","g",KG,1,["50","500","5000"],2,"5 · 1000 = 5000","","kg","g"),
+S("84 gramy układasz po 10. Wychodzi 8 pełnych kostek i 4 gramy zostają.",gr(100,84)),
+...Z("7c","84","g","dag",DG,0,["8,4","840","0,84"],0,"8 pełnych kostek i 4 z 10, czyli 84 : 10 = 8,4",gr(100,84),"dag","g"),
+S("Tona (t) to 1000 kilogramów. Tyle waży małe auto.",car),
+...Z("7d","5,17","t","kg",TK,1,["517","5170","51 700"],1,"5 ton to 5000, a 0,17 tony to 170. Razem = 5170","","t","kg"),
+Q("580 kg. Czy to już cała tona?",eq("580 kg"),["Tak","Nie, mniej niż tona"],1,"Tak. Tona ma 1000 kg. Wynik zacznie się od 0,…","Tona ma 1000 kg. Czy 580 to tyle?"),
+...Z("7b","580","kg","t",TK,0,["5,8","0,58","580 000"],1,"580 : 1000 = 0,58","","t","kg")]},
+{k:"c",n:"3. Długość",d:"km, m, dm, cm, mm",s:[
+S("1 metr to długi krok. Ma 100 centymetrów (cm), jak złotówka 100 groszy.",ruler(10,10,"1 metr = 100 cm")),
+...Z("","2","m","cm",MC,1,["20","200","2000"],1,"2 · 100 = 200","","m","cm"),
+S("1 centymetr to szerokość paznokcia. Na linijce ma 10 małych kresek. To milimetry (mm).",ruler(10,10,"1 cm = 10 mm")),
+...Z("6a","50","cm","mm",CMM,1,["500","5","5000"],0,"50 · 10 = 500","","cm","mm"),
+S("75 mm na linijce: 7 całych centymetrów i jeszcze 5 kresek.",ruler(10,7.5,"każda część to 1 cm")),
+...Z("6d","75","mm","cm",CMM,0,["750","7,5","0,75"],1,"7 całych i 5 z 10, czyli 75 : 10 = 7,5",ruler(10,7.5,"każda część to 1 cm"),"cm","mm"),
+S("1 decymetr (dm) to 10 centymetrów. Tyle ma mniej więcej szerokość dłoni.",ruler(10,10,"1 dm = 10 cm")),
+Q("6 cm. Czy to już cały decymetr?",ruler(10,6,"1 dm = 10 cm"),["Tak","Nie, tylko kawałek"],1,"Tak. To 6 części z 10. Wynik zacznie się od 0,…","Czerwony pasek nie doszedł do końca."),
+...Z("6b","6","cm","dm",DC,0,["60","0,6","0,06"],1,"6 części z 10, czyli 6 : 10 = 0,6",ruler(10,6,"1 dm = 10 cm"),"dm","cm"),
+S("1 kilometr (km) to 1000 metrów. To około 15 minut spaceru.",eq("1 km = 1000 m")),
+Q("560 metrów. Czy to już cały kilometr?",eq("560 m"),["Tak","Nie, mniej niż kilometr"],1,"Tak. Wynik zacznie się od 0,…","Kilometr ma 1000 metrów."),
+...Z("6c","560","m","km",KM,0,["5,6","0,56","56"],1,"560 : 1000 = 0,56","","km","m")]},
+{k:"d",n:"4. Czas",d:"doba, godziny, minuty, sekundy",s:[
+S("Uwaga: w czasie nie ma setek! Godzina ma 60 minut.",clock(60,1)),
+Q("Ile minut ma ćwierć godziny?",clock(15,1),["25","15","4"],1,"Tak. Jeden z 4 kawałków to 15 minut.","Spójrz na liczbę na żółtym kawałku."),
+Q("Ile minut ma pół godziny?",clock(30,1),["50","30","5"],1,"Tak. 15 + 15 = 30","Dodaj dwa żółte kawałki."),
+Q("0,75 godziny to trzy kawałki. Ile to minut?",clock(45,1),["75","45","15"],1,"Tak. 15 + 15 + 15 = 45","Dodaj trzy żółte kawałki. Każdy ma 15."),
+S("Na kartce są skróty.<br>h: godzina, min: minuta, s: sekunda",eq("1 h = 60 min")),
+...Z("","2","h","min",HM,1,["200","120","62"],1,"2 · 60 = 120",clock(60,0)+clock(60,0),"h","min"),
+Q('<span class="task">Zadanie 1a z kartki</span><br>Dzielisz godzinę na 5 równych części. Ile minut ma jedna?',clock(12,0),["5","12","20"],1,"Tak. 60 : 5 = 12","60 minut podziel na 5."),
+Q('<span class="task">Zadanie 1a z kartki</span><br>Cała godzina i jeszcze jedna piąta. Ile to minut?',clock(60,0)+clock(12,0),["65","72","120"],1,"Tak. 60 + 12 = 72","Cała godzina to 60. Dodaj 12."),
+S("Minuta też ma 60 części. To sekundy.",eq("1 min = 60 s")),
+...Z("1b","1800","s","min",MS,0,["30","300","18"],0,"10 minut to 600 sekund, a 1800 to trzy razy tyle. 1800 : 60 = 30","","min","s"),
+Q('<span class="task">Zadanie 1e z kartki</span><br>5 minut to ile sekund?',eq("5 min"),["300","500","65"],0,"Tak. 5 · 60 = 300","60 dodaj pięć razy."),
+Q('<span class="task">Zadanie 1e z kartki</span><br>A pięć i pół minuty? Dodaj pół minuty.',eq("300 s + ?"),["350","330","305"],1,"Tak. Pół minuty to 30 sekund. 300 + 30 = 330","Pół z 60 sekund to 30."),
+S("450 minut układasz po 60. Wychodzi 7 godzin (420 minut) i zostaje 30 minut.",eq("450 = 420 + 30")),
+Q('<span class="task">Zadanie 1d z kartki</span><br>7 godzin i 30 minut. Jak to zapisać?',clock(30,0),["7,30 h","7,5 h"],1,"Tak. 30 minut to pół godziny, a pół to 0,5.","30 minut to jaka część godziny?"),
+S("Doba to dzień i noc razem. Ma 24 godziny.",gr(24,24)),
+Q('<span class="task">Zadanie 1c z kartki</span><br>0,75 doby to 3 ćwiartki. Jedna ćwiartka to 6 godzin. Ile to razem?',gr(24,18),["75","18","6"],1,"Tak. 6 + 6 + 6 = 18","Dodaj 6 trzy razy."),
+Q('<span class="task">Zadanie 1c z kartki</span><br>Teraz 1,75 doby. Cała doba i jeszcze 18 godzin.',gr(24,24)+gr(24,18),["42","175","24"],0,"Tak. 24 + 18 = 42","24 i jeszcze 18."),
+Q('<span class="task">Zadanie 1f z kartki</span><br>4 godziny. Najpierw zamień na minuty.',eq("4 h = ? min"),["400","240","64"],1,"Tak. 4 · 60 = 240","60 dodaj cztery razy."),
+Q('<span class="task">Zadanie 1f z kartki</span><br>240 minut. Teraz zamień na sekundy.',eq("240 · 60"),["1440","14 400","2400"],1,"Tak. 24 · 6 = 144 i dwa zera: 14 400","24 · 6 = 144. Potem dopisz dwa zera.")]}
+];
+/* czytanie na glos */
+const W={kg:["kilogram","kilogramy","kilogramów","kilograma","kilogramy"],dag:["dekagram","dekagramy","dekagramów","dekagrama","dekagramy"],g:["gram","gramy","gramów","grama","gramy"],t:["tona","tony","ton","tony","tony"],km:["kilometr","kilometry","kilometrów","kilometra","kilometry"],m:["metr","metry","metrów","metra","metry"],dm:["decymetr","decymetry","decymetrów","decymetra","decymetry"],cm:["centymetr","centymetry","centymetrów","centymetra","centymetry"],mm:["milimetr","milimetry","milimetrów","milimetra","milimetry"],h:["godzina","godziny","godzin","godziny","godziny"],min:["minuta","minuty","minut","minuty","minuty"],s:["sekunda","sekundy","sekund","sekundy","sekundy"],"zł":["złoty","złote","złotych","złotego","złote"]};
+const say=x=>x.replace(/ \([a-z]+\)/g,"").replace(/<br>/g,". ").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/(\d) (\d{3})/g,"$1$2")
+ .replace(/(?:(\d+(?:,\d+)?) |(ile |Ile ))?(?<![\p{L}\d])(kg|dag|km|dm|cm|mm|min|zł|g|t|m|h|s)(?![\p{L}])/gu,(a,n,i,u)=>{const w=W[u];if(i)return i+w[2];if(!n)return w[4];if(n.includes(","))return n+" "+w[3];const k=+n;return n+" "+(k===1?w[0]:k%10>1&&k%10<5&&(k%100<12||k%100>14)?w[1]:w[2])}).replace(/·/g," razy ").replace(/ : /g," podzielić przez ").replace(/=/g," równa się ").replace(/…/g,"");
+const can="speechSynthesis"in window;
+const speak=x=>{try{const u=new SpeechSynthesisUtterance(say(x));u.lang="pl-PL";u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^pl/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+/* wyswietlanie */
+function home(){hush();M.innerHTML=`<h1>Miary krok po kroku</h1><div>Jedna rzecz na ekranie. Bez pośpiechu, bez ocen.</div><div class="home">${L.map((l,i)=>`<button class="${mem[l.k]==="ok"?"ok":""}" data-i="${i}">${l.n}<small>${mem[l.k]>0?"Wróć tam, gdzie skończyłaś":l.d}</small></button>`).join("")}</div>`;M.querySelectorAll("button").forEach(b=>b.onclick=()=>{const l=L[b.dataset.i];go(l,mem[l.k]>0?mem[l.k]:0)})}
+function go(l,i){hush();if(i>=l.s.length){mem[l.k]="ok";save();const j=L.indexOf(l)+1;M.innerHTML=`<div class="t" style="margin-top:80px">${l.n.slice(3)}: zrobione!</div><div class="pic">${coin("OK",170)}</div><div style="text-align:center;margin-bottom:20px">Teraz przerwa. Napij się wody, porusz się.</div><button class="next">${j<L.length?"Dalej: "+L[j].n.slice(3):"Wróć na początek"}</button><button id="hm" style="width:100%;margin-top:12px">Koniec na dziś</button>`;M.querySelector(".next").onclick=()=>j<L.length?go(L[j],0):home();M.querySelector("#hm").onclick=home;return}
+ if(mem[l.k]!=="ok"){mem[l.k]=i;save()}const e=l.s[i];
+ M.innerHTML=`<div class="top"><button id="hm">Menu</button><div class="pg"><i style="width:${(i+1)/l.s.length*100}%"></i></div>${can?'<button id="sp">Czytaj</button>':""}</div><div class="t">${e.t}</div><div class="pic">${e.p}</div>${e.o?`<div class="op">${e.o.map((o,k)=>`<button data-k="${k}">${o}</button>`).join("")}</div>`:""}<div class="fb" aria-live="polite"></div><button class="next" ${e.o?"hidden":""}>Dalej</button>${i?'<button id="bk" style="margin-top:14px;min-height:46px;font-size:18px;background:#fff">Cofnij</button>':""}`;
+ const $=q=>M.querySelector(q),fb=$(".fb"),n=$(".next");$("#hm").onclick=home;if($("#bk"))$("#bk").onclick=()=>go(l,i-1);if($("#sp"))$("#sp").onclick=()=>speak(e.t+". "+(fb.textContent||(e.o?e.o.join(", czy "):"")));n.onclick=()=>go(l,i+1);
+ M.querySelectorAll(".op button").forEach(b=>b.onclick=()=>{if(+b.dataset.k===e.c){b.classList.add("good");M.querySelectorAll(".op button").forEach(x=>x.disabled=true);fb.className="fb g";fb.textContent="Dobrze! "+e.w.replace(/^Tak[.!] /,"");n.hidden=false;n.scrollIntoView({block:"nearest"})}else{b.classList.add("bad");b.disabled=true;fb.className="fb b";fb.textContent="Podpowiedź: "+e.h}});scrollTo(0,0)}
+const save=()=>{try{localStorage.setItem("miary-v1",JSON.stringify(mem))}catch(e){}};
+home();self.__t={L,say};
+}
+</script></body></html>
