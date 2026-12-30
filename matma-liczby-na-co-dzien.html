@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liczby na co dzień – dla Marysi</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d120d);--ink:light-dark(#3a1d10,#fbeee3);--choc:light-dark(#6b3a20,#a8683f);--soft:light-dark(#fff1d6,#33211a);--sun:#ffc531;--red:light-dark(#d02f3f,#ff8088);--ok:light-dark(#16703f,#7fdba2);--line:light-dark(#e6cfb8,#5b3d2e);--empty:light-dark(#ead9c9,#3f2a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:32px}h3{font-size:21px;margin-bottom:6px}p{margin:8px 0;max-width:62ch}
+.w{max-width:860px;margin:0 auto;padding:0 16px}
+button{font:800 16px Nunito,sans-serif;min-height:46px;border:0;border-radius:12px;padding:8px 16px;background:var(--choc);color:#fff;cursor:pointer}
+button.q{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+button.on{background:var(--sun);color:#3a1d10;border-color:var(--sun)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.big{font:800 26px/1.25 "Baloo 2",sans-serif}
+.box{background:var(--soft);border-radius:18px;padding:16px;margin:16px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#ffc531;color:#3a1d10;padding:22px 0 18px}
+header h1{font-size:clamp(32px,7vw,48px)}header p{margin:6px 0 0;font-weight:700}
+nav{border-bottom:2px solid var(--line)}
+nav .w{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;padding-bottom:10px}
+nav .done::after{content:" ✓"}
+main.w{padding-top:22px;padding-bottom:60px}section[hidden]{display:none}
+.rule{font-weight:800;font-size:19px;border:3px solid var(--sun);border-radius:18px;padding:12px 16px;margin:16px 0}
+.trap{border:3px solid var(--red);border-radius:18px;padding:12px 16px;margin:16px 0}.trap h3{color:var(--red)}
+.pick{display:grid;gap:8px;margin-bottom:6px}.pick b{width:36px}
+svg{display:block;width:100%}svg text{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;fill:var(--ink)}
+.st{max-width:520px;margin:6px auto}
+.c{text-align:center}.cap{font-weight:800;text-align:center;margin:8px auto;min-height:54px}
+.two{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:640px){.two{grid-template-columns:1fr}nav .w{flex-wrap:nowrap;overflow-x:auto}nav button{flex:none}}
+.bar{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(100%,320px);background:var(--line);padding:6px;border-radius:12px}
+.bar i{aspect-ratio:1;border-radius:4px;background:var(--empty)}.bar i.f{background:var(--choc)}
+.tiles{display:flex;justify-content:center;align-items:flex-end;gap:5px;min-height:90px;padding:12px 0}
+.tiles i{font:800 36px/1 "Baloo 2",sans-serif;width:44px;height:58px;display:grid;place-items:center;background:var(--bg);border:3px solid var(--choc);border-radius:10px;font-style:normal}
+.tiles i.z{background:var(--sun);color:#3a1d10}.tiles i.n{border-color:var(--red);border-width:5px}
+.tiles u{font:800 56px/.7 "Baloo 2",sans-serif;color:var(--red);text-decoration:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;max-width:480px}
+.cal b{font-size:15px}.cal button{padding:0;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:6px 12px;border-radius:10px;font-weight:800;border:3px solid var(--line)}
+.chips .ok{border-color:var(--ok);color:var(--ok)}.chips .best{background:var(--ok);border-color:var(--ok);color:var(--bg)}.chips .no{opacity:.6;text-decoration:line-through}
+.card{border:3px solid var(--choc);border-radius:18px;padding:16px;margin:16px 0}
+.card input{font:800 22px Nunito,sans-serif;width:150px;min-height:48px;border:3px solid var(--line);border-radius:12px;padding:4px 12px;background:var(--bg);color:var(--ink)}
+.fb{font-weight:800;margin-top:10px}.fb.g{color:var(--ok)}.fb.b{color:var(--red)}
+.card ol{margin:10px 0 0;padding:12px 12px 12px 34px;background:var(--soft);border-radius:12px}.meta{font-weight:800;font-size:15px;margin-bottom:4px}
+.q0{font-size:20px;font-weight:800;margin:4px 0}
+.opt button.good{background:var(--ok);color:var(--bg);border-color:var(--ok)}.opt button.bad{border-color:var(--red);text-decoration:line-through}
+.fr{display:inline-grid;text-align:center;vertical-align:middle;line-height:1.1;margin:0 4px}.fr span+span{border-top:2px solid}h2+h3{margin-top:12px}
+.tab{border-collapse:collapse;margin:10px 0}.tab td,.tab th{border:2px solid var(--line);padding:5px 12px;text-align:left}
+.grid{display:grid;gap:10px}.grid>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.grid b{width:105px}
+.s1::after{content:" ✓"}.s2::after{content:" ↻"}.s1{border-color:var(--ok)!important}.s2{border-color:var(--red)!important}
+</style>
+<header><div class="w"><h1>Liczby na co dzień</h1><p>Marysia, tu są wszystkie zadania z Twojej kartki. Jedna lekcja, kilka zadań, przerwa. Nie musisz robić wszystkiego naraz.</p></div></header>
+<nav aria-label="Lekcje"><div class="w" id="nav"></div></nav>
+<main class="w">
+
+<section id="l1"><h2>Godziny, minuty, sekundy</h2>
+<p>W czasie nie ma setek. Godzina to tarcza zegara i ma <b>60 minut</b>. Kliknij kawałek godziny:</p>
+<div class="box two"><svg id="clk" viewBox="0 0 200 200" role="img" aria-label="Tarcza zegara"></svg><div><div class="row" id="clkB"></div><div class="big" id="clkO" style="margin-top:12px" aria-live="polite"></div></div></div>
+<div class="trap"><h3>Uwaga, pułapka</h3><p>0,75 godziny to <b>nie</b> jest 75 minut. To trzy ćwiartki tarczy: 0,75 · 60 = <b>45 minut</b>.</p></div>
+<h3>Schody czasu</h3><p>W dół mnożysz, bo małych kawałków jest więcej. W górę dzielisz.</p>
+<div class="box stairs" data-kind="c"></div>
+<div class="rule">1 doba = 24 godziny<br>1 godzina = 60 minut = 3600 sekund<br>1 minuta = 60 sekund</div>
+<div class="box"><h3>Gdy dzielenie nie wychodzi równo</h3><p>200 minut to ile godzin i minut? 60 mieści się 3 razy (180), zostaje 20 minut: 3 h 20 min.</p><p>150 minut: 60 mieści się 2 razy (120), zostaje 30 minut. 30 minut to <b>pół</b> godziny, więc 150 min = <b>2,5 h</b>.</p></div>
+<div class="quiz"></div></section>
+
+<section id="l2" hidden><h2>Ile czasu minęło?</h2>
+<p>Nie odejmuj pod kreską. Skacz: najpierw do <b>pełnej godziny</b>, potem całe godziny, na końcu reszta minut.</p>
+<div class="box"><div class="row" id="jmB"></div><svg id="jm" viewBox="0 0 520 150"></svg><div class="big c" id="jmO" aria-live="polite"></div></div>
+<div class="rule">Doba ma 24 godziny.<br>Noc = 24 godziny minus dzień.</div>
+<p><b>Południe</b> to godzina 12:00.</p>
+<div class="quiz"></div></section>
+
+<section id="l3" hidden><h2>Kalendarz, lata i wieki</h2>
+<p>Co <b>7 dni</b> wypada ten sam dzień tygodnia. W tym czerwcu 1 czerwca to środa. Kliknij dowolny dzień i zobacz całą kolumnę.</p>
+<div class="box"><div class="cal" id="cal"></div><p class="cap" id="calO" aria-live="polite"></p></div>
+<div class="rule">Dodaję lub odejmuję 7 → dzień tygodnia się nie zmienia.</div>
+<h3>Od daty do daty</h3><div class="box"><p>Od 10.05.2023 do 3.06.2024:</p><p><b>Skok 1.</b> Do tej samej daty rok później: 10.05.2024, czyli <b>1 rok</b>.</p><p><b>Skok 2.</b> Do końca maja: 31 − 10 = <b>21 dni</b>. Potem jeszcze <b>3 dni</b> czerwca. Razem 24 dni.</p><p><b>Wynik:</b> 1 rok i 24 dni.</p></div>
+<p>31 dni mają: styczeń, marzec, maj, lipiec, sierpień, październik, grudzień. Luty ma 28 (w roku przestępnym 29). Reszta ma 30.</p>
+<h3>Rok przestępny</h3><div class="box"><div class="row" id="lpB"></div><p class="cap" id="lpO" style="text-align:left" aria-live="polite"></p></div>
+<h3>Który to wiek?</h3><div class="box"><p>Zakryj dwie ostatnie cyfry i dodaj 1. Rok <b>14</b>10: 14 + 1 = 15, czyli <b>XV wiek</b>.</p><p>Wyjątek: rok z dwoma zerami na końcu nie dostaje dodatkowej jedynki. Rok 1700 to XVII wiek.</p></div>
+<div class="quiz"></div></section>
+
+<section id="l4" hidden><h2>Długość: km, m, dm, cm, mm</h2>
+<p>Na górze stoi duża jednostka, na dole mała. Wybierz, skąd i dokąd idziesz.</p>
+<div class="box stairs" data-kind="d"></div>
+<div class="rule">W dół: kawałki mniejsze, jest ich WIĘCEJ → mnożę.<br>W górę: kawałki większe, jest ich MNIEJ → dzielę.</div>
+<h3>Przecinek skacze</h3><p>Policz zera: 10 to 1 skok, 100 to 2 skoki, 1000 to 3 skoki. Mnożę: w prawo. Dzielę: w lewo. Puste miejsce wypełnia zero.</p>
+<div class="box"><div class="row" id="exs"></div><div class="tiles" id="tiles"></div><p class="cap" id="cap" aria-live="polite"></p><div class="row" style="justify-content:center"><button class="q" id="back">Cofnij</button><button id="hop">Skocz!</button></div></div>
+<div class="quiz"></div></section>
+
+<section id="l5" hidden><h2>Masa: t, kg, dag, g</h2>
+<p>Kilogram to czekolada ze <b>100 kostek</b>. Jedna kostka to <b>1 dekagram</b>.</p>
+<div class="box two"><div class="bar" id="bar"></div><div><label for="cho" style="font-weight:800">Ile kostek (dag)?</label><input type="range" id="cho" min="0" max="100" value="25"><div class="big" id="choO" aria-live="polite"></div></div></div>
+<div class="box stairs" data-kind="m"></div>
+<div class="rule">1 t = 1000 kg<br>1 kg = 100 dag = 1000 g<br>1 dag = 10 g</div>
+<div class="trap"><h3>Uwaga, pułapka</h3><p>Od kg do dag jest <b>100</b>, ale od dag do g tylko <b>10</b>. Zawsze spójrz na schody.</p></div>
+<div class="quiz"></div></section>
+
+<section id="l6" hidden><h2>Skala na mapie</h2>
+<p>Skala 1 : 20 000 znaczy: <b>1 cm na mapie to 20 000 cm naprawdę</b>. Skreślaj zera, żeby dostać metry albo kilometry.</p>
+<div class="box"><div class="row" id="scB"></div><div class="big" id="scO" style="margin:12px 0" aria-live="polite"></div>
+<svg id="scM" viewBox="0 0 520 110"></svg><label for="scR" style="font-weight:800">Długość drogi na mapie</label><input type="range" id="scR" min="1" max="10" value="3"><div class="big" id="scT" aria-live="polite"></div></div>
+<div class="rule">Centymetry na metry: skreśl 2 zera.<br>Centymetry na kilometry: skreśl 5 zer.</div>
+<div class="box"><p><b>Z mapy w teren:</b> mnożę. 1 cm to 200 m, więc 4 cm to 4 · 200 = 800 m.</p><p><b>Z terenu na mapę:</b> dzielę. 1000 m : 200 m = 5 cm.</p><p><b>Szukam skali:</b> zamieniam na centymetry. 1 cm to 600 m, a 600 m = 60 000 cm, więc skala to 1 : 60 000.</p></div>
+<div class="quiz"></div></section>
+
+<section id="l7" hidden><h2>Zaokrąglanie to górka</h2>
+<p>Piłka leży na górce między 340 a 350. Przesuń ją i zobacz, gdzie się stoczy.</p>
+<div class="box"><svg id="hl" viewBox="0 0 520 190"></svg><input type="range" id="hlR" min="0" max="9" value="3" aria-label="Ostatnia cyfra"><div class="big c" id="hlO" aria-live="polite"></div></div>
+<div class="rule">Patrzę na JEDNĄ cyfrę zaraz za miejscem, do którego zaokrąglam.<br>0, 1, 2, 3, 4 → w dół<br>5, 6, 7, 8, 9 → w górę</div>
+<div class="box"><div class="row" id="rdB"></div><div class="tiles" id="rdT"></div><p class="cap" id="rdO" aria-live="polite"></p></div>
+<div class="quiz"></div></section>
+
+<section id="l8" hidden><h2>Diagram i rozkład jazdy</h2>
+<h3>Diagram słupkowy</h3><p>Liczba nad słupkiem mówi, ile czegoś jest <b>w jeden dzień</b>.</p>
+<div class="box"><div id="exBar"></div><p>„Ile soków przez 2 dni?” → mnożę: 2 · 30 = <b>60</b>.</p><p>„O ile więcej wód niż soków?” → odejmuję: 45 − 30 = <b>15</b>.</p></div>
+<h3>Rozkład jazdy</h3><p>Zajęcia o 8:10. Od godziny zajęć <b>odejmij czas jazdy</b>. To ostatnia chwila na odjazd. Zmień czas jazdy:</p>
+<div class="box"><label for="bsR" style="font-weight:800" id="bsL"></label><input type="range" id="bsR" min="5" max="40" value="12"><div class="chips" id="bsC"></div><p class="cap" id="bsO" style="text-align:left" aria-live="polite"></p></div>
+<div class="trap"><h3>Zanim wybierzesz autobus</h3><p>Sprawdź, jaki to dzień. Wtorek to <b>dzień powszedni</b>. Sobota ma osobną tabelkę.</p></div>
+<div class="quiz"></div></section>
+
+<section id="l9" hidden><h2>Jak czytać wykres</h2>
+<p>Znajdź godzinę na dole, idź palcem <b>w górę</b> do linii, a potem <b>w lewo</b> do liczby. Przesuń suwak:</p>
+<div class="box"><div id="rg"></div><input type="range" id="rgR" min="0" max="6" value="2" aria-label="Godzina"><div class="big c" id="rgO" aria-live="polite"></div></div>
+<div class="rule">Najwyższa kropka = najwyższa temperatura.<br>Najniższa kropka = najniższa temperatura.<br>Pod zerem są liczby z minusem.</div>
+<h3>Wykres prędkości</h3><div class="box"><div id="sp"></div><p><b>Linia leży na zerze</b>: pojazd stoi. <b>Linia wysoko i płasko</b>: jedzie równo.</p><p>Tu między 8:00 a 9:00 jest 6 kratek, więc jedna kratka to 10 minut. Postój trwa od 8:20 do 8:50, czyli 3 kratki: <b>30 minut</b>.</p></div>
+<div class="quiz"></div></section>
+
+<section id="ka" hidden><h2>Cała kartka</h2><p>Wszystkie 19 zadań po kolei. Kliknij podpunkt. Znak ✓ znaczy: zrobione od razu. Znak ↻ znaczy: warto powtórzyć.</p><div class="grid" id="kag"></div><div id="kab"></div></section>
+<section id="te" hidden><h2>Próbna klasówka</h2><p>16 zadań takich jak na kartce, ale z innymi liczbami. Bez podpowiedzi i bez limitu czasu.</p><div id="teb"></div></section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)],SH=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const F=n=>{const s=String(+n.toFixed(6)).split(".");if(s[0].length>4)s[0]=s[0].replace(/\B(?=(\d{3})+$)/g,"\u00a0");return s.join(",")};
+const N=s=>{s=s.replace(/\s/g,"").replace(",",".");return /^-?\d*\.?\d+$|^-?\d+\.$/.test(s)?parseFloat(s):NaN};
+const HM=s=>{const m=s.trim().match(/^(\d{1,2})\s*[:.,\s]\s*(\d{2})$/);return m?m[1]*60+ +m[2]:NaN},TM=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
+const K={m:{u:["t","kg","dag","g"],f:[1000,100,10]},d:{u:["km","m","dm","cm","mm"],f:[1000,10,10,10]},c:{u:["doba","h","min","s"],f:[24,60,60]}};
+const fac=(k,a,b)=>K[k].f.slice(Math.min(a,b),Math.max(a,b)).reduce((x,y)=>x*y,1),Z=f=>String(f).length-1,SK=n=>n===1?"1 skok":n<5?n+" skoki":n+" skoków";
+let mem={};try{mem=JSON.parse(localStorage.getItem("liczby-v1"))||{}}catch(e){}mem.q=mem.q||{};
+const save=()=>{try{localStorage.setItem("liczby-v1",JSON.stringify(mem))}catch(e){}};
+const PF=["prawda","fałsz"],D7=["poniedziałek","wtorek","środa","czwartek","piątek","sobota","niedziela"];
+
+/* rysunki */
+function line(pts,o){const W=600,H=306,L=46,B=52,Tp=26,n=o.xs.length,[x0,x1]=[o.x0,o.x1],X=v=>L+(v-x0)/(x1-x0)*(W-L-24),Y=v=>H-B-(v-o.min)/(o.max-o.min)*(H-B-Tp);let s="";
+ for(let v=o.min;v<=o.max+1e-9;v+=o.gy)s+=`<path d="M${L} ${Y(v)}H${W-24}" stroke="var(--line)"/>`;
+ for(let v=x0;v<=x1+1e-9;v+=o.gx)s+=`<path d="M${X(v)} ${Tp}V${H-B}" stroke="var(--line)"/>`;
+ for(let v=o.min;v<=o.max+1e-9;v+=o.ly)s+=`<text x="${L-8}" y="${Y(v)+5}" text-anchor="end" font-size="16">${String(v).replace("-","−")}</text>`;
+ s+=o.xs.map(a=>`<text x="${X(a[0])}" y="${H-30}" text-anchor="middle" font-size="16">${a[1]}</text>`).join("");
+ s+=`<path d="M${L} ${Tp-8}V${H-B}M${L} ${Y(0)}H${W-18}" stroke="var(--ink)" stroke-width="2"/><text x="${L+4}" y="15" font-size="15">${o.yl}</text><text x="${W-6}" y="${H-6}" text-anchor="end" font-size="15">godzina</text>`;
+ if(o.g!=null){const p=pts[o.g];s+=`<path d="M${X(p[0])} ${H-B}V${Y(p[1])}H${L}" fill="none" stroke="var(--red)" stroke-width="4" stroke-dasharray="8 6"/>`}
+ s+=`<path d="M${pts.map(p=>X(p[0])+" "+Y(p[1])).join("L")}" fill="none" stroke="var(--choc)" stroke-width="4" stroke-linejoin="round"/>`;
+ if(!o.nd)s+=pts.map((p,i)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${i===o.g?10:6}" fill="${i===o.g?"var(--red)":"var(--choc)"}"/>`).join("");
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Wykres" style="max-width:600px">${s}</svg>`}
+function bars(c){const m=Math.max(...c.map(x=>x[1]));return `<svg viewBox="0 0 420 220" role="img" aria-label="Diagram słupkowy" style="max-width:420px">${c.map((x,i)=>{const h=x[1]/m*150,a=20+i*135;return `<rect x="${a}" y="${190-h}" width="90" height="${h}" rx="6" fill="${["var(--sun)","var(--ok)","var(--red)"][i]}"/><text x="${a+45}" y="${183-h}" text-anchor="middle" font-size="20">${x[1]}</text><text x="${a+45}" y="211" text-anchor="middle" font-size="17">${x[0]}</text>`}).join("")}<path d="M5 190H415" stroke="var(--ink)" stroke-width="2"/></svg>`}
+const h2=(a,b,st)=>{const r=[];for(let v=a;v<=b;v+=st)r.push([v,(v%24===0&&v?(b===24?24:0):v%24)+":00"]);return r};
+const W17=line([[0,-1],[4,0],[8,1],[12,4],[16,3],[20,0],[24,-2]],{x0:0,x1:24,min:-3,max:5,gy:1,gx:4,ly:1,xs:h2(0,24,4),yl:"temperatura [°C]"});
+const W18=line([4,4,6,10,12,16,14,10,10,8,6,2].map((v,i)=>[6+2*i,v]),{x0:6,x1:28,min:0,max:16,gy:2,gx:2,ly:2,xs:h2(6,28,2),yl:"temperatura [°C]"});
+const mn=a=>a.map(p=>[p[0]*60+p[1],p[2]]);
+const W19=line(mn([[9,0,0],[9,7,23],[9,10,24],[10,20,24],[10,24,22],[10,28,1.5],[10,30,0],[11,10,0],[11,13,1.5],[11,17,28],[11,20,30],[12,5,30],[12,8,28],[12,20,0]]),{x0:540,x1:740,min:0,max:30,gy:5,gx:10,ly:10,xs:[[540,"9:00"],[600,"10:00"],[660,"11:00"],[720,"12:00"]],yl:"prędkość [km/h]",nd:1});
+const RZ=`<div class="row" style="align-items:flex-start;gap:16px">${[["Dni powszednie",["4: 10 40","5: 10 30 50","6: 05 20 35 50","7: 05 20 35 50","8: 05 20 35 50","9: 10 30 50"]],["Soboty i niedziele",["4: 15 45","5: 15 45","6: 15 45","7: 15 30 45","8: 00 15 30 45","9: 00 15 30 45"]]].map(t=>`<table class="tab"><tr><th colspan="2">${t[0]}</th></tr>${t[1].map(r=>`<tr><th>${r.split(":")[0]}</th><td>${r.split(": ")[1].replace(/ /g,"&nbsp;&nbsp;")}</td></tr>`).join("")}</table>`).join("")}</div>`;
+const B15=bars([["pomarańcze",44],["gruszki",56],["jabłka",68]]);
+
+/* zamiana jednostek dziesietnych */
+function conv(k,a,b,x){const f=fac(k,a,b),U=K[k].u,dn=b>a,ans=dn?x*f:x/f,A=U[a],B=U[b];
+ return{q:`${F(x)} ${A} = ? ${B}`,a:+ans.toFixed(6),u:B,p:1,s:[dn?`Idziesz w dół schodów: ${B} to mniejsze kawałki, będzie ich więcej. Mnożysz.`:`Idziesz w górę schodów: ${B} to większe kawałki, będzie ich mniej. Dzielisz.`,`1 ${dn?A:B} = ${F(f)} ${dn?B:A}. Tyle zer: ${Z(f)}. To ${SK(Z(f))} przecinkiem w ${dn?"prawo":"lewo"}.`,`Wynik: ${F(x)} ${A} = ${F(ans)} ${B}`]}}
+/* czas */
+const TT={hm:["godziny","minut",60,1],dh:["doby","godzin",24,1],ms:["minuty","sekund",60,1],sm:["sekund","minut",60,0],mh:["minut","godziny",60,0],hs:["godziny","sekund",3600,1]};
+function tm(k,x,sx){const[A,B,f,dn]=TT[k],r=dn?x*f:x/f,i=Math.floor(x),w=+(x-i).toFixed(4),X=sx||F(x);let s;
+ if(k==="hs")s=["Najpierw zamień na minuty, potem na sekundy.",`${X} · 60 = ${F(x*60)} minut`,`${F(x*60)} · 60 = ${F(r)} sekund`];
+ else if(dn)s=[`Mała jednostka, więc mnożysz. 1 ${k==="hm"?"godzina = 60 minut":k==="dh"?"doba = 24 godziny":"minuta = 60 sekund"}.`,w?`Całe: ${i} · ${f} = ${i*f}. Kawałek: ${sx?sx.replace(/^\d+/,""):F(w)} z ${f} to ${F(w*f)}.`:`${i} · ${f}`,`Razem: ${w?`${i*f} + ${F(w*f)} = `:""}${F(r)}`];
+ else{const q=Math.floor(x/60),z=x-q*60;s=[`Większa jednostka, więc dzielisz przez 60.`,z?`60 mieści się ${q===1?"1 raz":q+" razy"} (${q*60}), zostaje ${z}.`:`${x} : 60 = ${q}`,z?`${z} z 60 to ${F(z/60)}. Wynik: ${F(r)}`:`Wynik: ${F(r)}`]}
+ return{q:`${X} ${A} = ? ${B}`,a:+r.toFixed(6),u:B,s}}
+/* roznica godzin */
+function skoki(a,b){const u=Math.ceil(a/60)*60,d=Math.floor(b/60)*60;if(d<u)return[[a,b]];return[[a,u],[u,d],[d,b]].filter(x=>x[1]>x[0])}
+const DU=m=>{const h=Math.floor(m/60),r=m%60;return[h?`${h} h`:"",r||!h?`${r} min`:""].filter(Boolean).join(" ")};
+const skT=(a,b)=>[...skoki(a,b).map(x=>`Od ${TM(x[0])} do ${TM(x[1])}: ${DU(x[1]-x[0])}`),`Razem: ${DU(b-a)}`];
+/* rok, wiek */
+const lp=y=>y%400===0||y%4===0&&y%100!==0;
+const lpS=y=>y%100?[`Sprawdź, czy ${y} dzieli się przez 4. Wystarczą dwie ostatnie cyfry: ${String(y).slice(2)}.`,y%4?`${String(y).slice(2)} nie dzieli się przez 4, więc rok ${y} nie jest przestępny.`:`${String(y).slice(2)} dzieli się przez 4, więc rok ${y} jest przestępny.`]:[`Rok ${y} kończy się na 00. Taki rok jest przestępny tylko wtedy, gdy dzieli się przez 400.`,y%400?`${y} nie dzieli się przez 400, więc nie jest przestępny.`:`${y} : 400 = ${y/400}, więc jest przestępny.`];
+const RM=["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"];
+/* skala */
+const cmT=S=>S>=1e5?`${F(S/1e5)} km`:`${F(S/100)} m`;
+const cmS=S=>`1 cm na mapie = ${F(S)} cm = ${cmT(S)} (${S>=1e5?"skreślam 5 zer":"skreślam 2 zera"})`;
+/* zaokraglanie: n jako tekst, p = ile cyfr po przecinku (ujemne: -1 dziesiatki, -2 setki) */
+const PL={"-3":"tysięcy","-2":"setek","-1":"dziesiątek",0:"jedności",1:"części dziesiątych",2:"części setnych"};
+function rd(t,p){const[c,d=""]=t.split(","),all=c+d,cut=c.length+p,nx=+all[cut],up=nx>=5,v=(Number(all.slice(0,cut))+(up?1:0))*10**(-p),val=+v.toFixed(6);
+ const sh=p>0?val.toFixed(p).replace(".",","):F(val);
+ return{q:`Zaokrąglij ${t} do ${PL[p]}`,a:val,u:"",sh,cut,nx,all,cl:c.length,s:[`Patrzysz na jedną cyfrę zaraz za miejscem ${PL[p]}: to ${nx}.`,up?`${nx} to 5 lub więcej, więc w górę.`:`${nx} to mniej niż 5, więc w dół.`,`Wynik: ${t} ≈ ${sh}`]}}
+const ch=(q,o,c,s,x)=>({q,o,c,s,...x});
+
+/* KARTKA: 19 zadan */
+const d16="Autobus linii 101 jedzie 14 minut.";
+const S=[
+["1a",1,tm("hm",1.2,"1⅕")],["1b",1,tm("sm",1800)],["1c",1,tm("dh",1.75)],["1d",1,tm("mh",450)],["1e",1,tm("ms",5.5,"5½")],["1f",1,tm("hs",4)],
+["2",3,ch("I wizyta Marka u lekarza: 7.03.2021. II wizyta: 4.04.2022. Ile czasu upłynęło?",["11 miesięcy","1 rok i 28 dni","1 rok","1 rok i 1 miesiąc"],1,["Skok 1: od 7.03.2021 do 7.03.2022 minął 1 rok.","Skok 2: do końca marca 31 − 7 = 24 dni i jeszcze 4 dni kwietnia.","24 + 4 = 28. Razem 1 rok i 28 dni. Do pełnego miesiąca zabrakło 3 dni."])],
+["3a",3,ch("Dzień Dziecka (1 czerwca) wypadł w sobotę. Jaki dzień tygodnia był 29 czerwca?",D7,5,["Od 1 do 29 czerwca jest 28 dni.","28 = 4 · 7, czyli równe 4 tygodnie.","Ten sam dzień tygodnia: sobota."])],
+["3b",3,ch("Dzień Dziecka (1 czerwca) wypadł w sobotę. Jaki dzień tygodnia był 16 czerwca?",D7,6,["Dodawaj po 7: soboty to 1, 8 i 15 czerwca.","16 czerwca jest dzień po sobocie.","To niedziela."])],
+["4a",2,ch("Słońce wzeszło o 7:55, a zaszło o 15:15. Ile trwał dzień?",["8 godzin 40 minut","7 godzin 20 minut"],1,skT(475,915))],
+["4b",2,ch("Słońce wzeszło o 7:55, a zaszło o 15:15. Noc była ... od dnia.",["dłuższa","krótsza"],0,["Dzień trwał 7 h 20 min.","Noc to reszta doby: 24 h − 7 h 20 min = 16 h 40 min.","16 h 40 min to więcej niż 7 h 20 min, więc noc była dłuższa."])],
+["5a",3,ch("Rok 1800 był rokiem przestępnym.",PF,1,lpS(1800))],
+["5b",3,ch("Ołówek z gumką opatentowano w 1858 roku, a więc w XVIII wieku.",PF,1,["Zakryj dwie ostatnie cyfry: 18.","18 + 1 = 19.","To XIX wiek, więc zdanie jest fałszywe."])],
+["5c",1,ch("5,75 godziny to 345 minut.",PF,0,["5 godzin: 5 · 60 = 300 minut","0,75 godziny: 45 minut","300 + 45 = 345. Prawda."])],
+["5d",2,ch("Od godziny 8:27 do południa miną jeszcze 3 godziny 33 minuty.",PF,0,[...skT(507,720),"Zdanie jest prawdziwe."])],
+["6a",4,conv("d",3,4,50)],["6b",4,conv("d",3,2,6)],["6c",4,conv("d",1,0,560)],["6d",4,conv("d",4,3,75)],
+["7a",5,conv("m",1,3,5)],["7b",5,conv("m",1,0,580)],["7c",5,conv("m",3,2,84)],["7d",5,conv("m",0,1,5.17)],
+["8",6,ch("Mapa, na której 1 cm odpowiada 400 m w terenie, wykonana została w skali:",["1 : 400","1 : 4000","1 : 40 000","1 : 400 000"],2,["Po obu stronach muszą być centymetry.","1 m = 100 cm, więc 400 m = 400 · 100 = 40 000 cm.","Skala to 1 : 40 000."])],
+["9a",6,ch("Skala mapy to 1 : 400 000. 1 cm na mapie to 4 km w terenie.",PF,0,[cmS(4e5),"Prawda."])],
+["9b",6,ch("Skala mapy to 1 : 400 000. 20 km w rzeczywistości to 5 cm na tej mapie.",PF,0,[cmS(4e5),"20 km : 4 km = 5, czyli 5 cm.","Prawda."])],
+["10",6,{q:"Na mapie o skali 1 : 1 000 000 odległość między miastami wynosi 4 cm. Ile to kilometrów naprawdę?",a:40,u:"km",s:[cmS(1e6),"4 · 10 km = 40 km"]}],
+["11a",6,{q:"Skala mapy to 1 : 50 000. 2 cm na mapie – ile to metrów w terenie?",a:1000,u:"m",s:[cmS(5e4),"2 · 500 m = 1000 m"]}],
+["11b",6,{q:"Skala mapy to 1 : 50 000. 1500 m w terenie – ile to centymetrów na mapie?",a:3,u:"cm",s:[cmS(5e4),"1500 m : 500 m = 3, czyli 3 cm"]}],
+["12a",7,rd("4273",-1)],["12b",7,rd("485",-1)],["12c",7,rd("56",-1)],["13a",7,rd("7628",-1)],["13b",7,rd("7628",-2)],["14a",7,rd("25,4562",0)],["14b",7,rd("25,4562",2)],
+["15a",8,ch("Diagram pokazuje dzienną sprzedaż owoców w kilogramach. W ciągu 3 dni sprzedaje się ... kg jabłek.",["68","204"],1,["Jednego dnia: 68 kg jabłek.","Trzy dni: 3 · 68 = 204 kg"],{fig:B15})],
+["15b",8,ch("Dziennie sprzedaje się o ... kg więcej gruszek niż pomarańczy.",["12","24"],0,["Gruszki: 56, pomarańcze: 44.","56 − 44 = 12 kg"],{fig:B15})],
+["16a",8,{q:d16+" We wtorek Ela zaczyna lekcje o 8:00. Którym najpóźniejszym autobusem powinna jechać?",a:455,t:1,u:"",fig:RZ,s:["Wtorek to dzień powszedni: lewa tabelka.","8:00 − 14 minut = 7:46. To ostatnia chwila na odjazd.","Autobus 7:50 jest za późno. Wcześniejszy to 7:35."]}],
+["16b",8,{q:d16+" W sobotę Ela zaczyna koło plastyczne o 9:00. Którym najpóźniejszym autobusem powinna jechać?",a:525,t:1,u:"",fig:RZ,s:["Sobota: prawa tabelka.","9:00 − 14 minut = 8:46. To ostatnia chwila na odjazd.","Autobus 8:45 jeszcze zdąży, będzie o 8:59."]}],
+["17",9,ch("Wykres pokazuje temperaturę w ciągu doby. O godzinie 16:00 temperatura wynosiła:",["1 °C","4 °C","3 °C","0 °C"],2,["Znajdź 16:00 na dole i idź w górę do kropki.","Idź w lewo do osi temperatury.","Kropka jest na wysokości 3 °C."],{fig:W17})],
+["18a",9,{q:"Wykres pokazuje temperaturę od 6:00 do 4:00 następnego dnia. Ile stopni było o 4:00?",a:2,u:"°C",fig:W18,s:["4:00 to ostatnia kropka po prawej.","Idź od niej w lewo do osi.","Jest na wysokości 2 °C."]}],
+["18b",9,ch("Temperatura o 4:00 to była ... zaobserwowana temperatura.",["najniższa","najwyższa"],0,["Porównaj kropkę o 4:00 z pozostałymi.","Żadna inna kropka nie jest niżej.","To najniższa temperatura."],{fig:W18})],
+["19a",9,ch("Bartek pojechał skuterem na pocztę i wrócił. Wykres pokazuje prędkość. Bartek wyruszył w drogę powrotną o 11:20.",PF,1,["Jedna kratka to 10 minut. Gdy linia leży na zerze, skuter stoi.","Linia odrywa się od zera zaraz po 11:10.","O 11:20 skuter już jedzie z pełną prędkością. Fałsz."],{fig:W19})],
+["19b",9,ch("Bartek pojechał skuterem na pocztę i wrócił. Czas postoju wynosił 40 minut.",PF,0,["Szukaj miejsca, gdzie linia leży na zerze.","To od 10:30 do 11:10.","4 kratki po 10 minut = 40 minut. Prawda."],{fig:W19})]
+].map(([id,l,q])=>({...q,id,l:"l"+l}));
+
+/* nowe liczby */
+const G={
+l1(){const k=P(Object.keys(TT)),x={hm:[.5,1.25,2.5,1.75,3.2,2.1],dh:[.5,1.5,2.25,1.25,3],ms:[1.5,2.5,3.25,4.75,6],sm:[120,300,900,1200,2400],mh:[90,150,210,330,75,105],hs:[1,2,3,5]}[k];return tm(k,P(x))},
+l2(){const a=R(5,10)*60+R(1,11)*5,d=R(2,9)*60+R(1,11)*5,b=a+d,o=SH([...new Set([d,d+60,d+(d%60>30?-20:20),d-60])]);return ch(`Film dyskusyjny, próba i warsztaty trwały od ${TM(a)} do ${TM(b)}. Ile to czasu?`.replace("Film dyskusyjny, próba i warsztaty trwały","Wycieczka trwała"),o.map(DU),o.indexOf(d),skT(a,b))},
+l3(){const t=R(1,3);if(t===1){const w=R(0,6),d=R(9,30),n=d-1,r=n%7;return ch(`1 września wypadł w taki dzień: ${D7[w]}. Jaki dzień tygodnia był ${d} września?`,D7,(w+r)%7,[`Od 1 do ${d} września jest ${n} dni.`,`${n} = ${Math.floor(n/7)} · 7${r?` + ${r}`:""}. Pełne tygodnie nic nie zmieniają.`,r?`Idź o ${r} dalej: ${D7[(w+r)%7]}.`:`Ten sam dzień: ${D7[w]}.`])}
+ if(t===2){const y=P([1600,1700,1900,2000,2024,2028,1996,2018,2022,1954,1944,2030]);return ch(`Rok ${y} jest rokiem przestępnym.`,PF,lp(y)?0:1,lpS(y))}
+ const y=P([1410,1525,1683,1791,1863,1918,1989,2004,1364,1600,1900]),c=Math.ceil(y/100);return ch(`Rok ${y} to który wiek?`,[c-1,c,c+1].map(x=>RM[x]),1,y%100?[`Zakryj dwie ostatnie cyfry: ${Math.floor(y/100)}.`,`${Math.floor(y/100)} + 1 = ${c}, czyli ${RM[c]} wiek.`]:[`Rok kończy się na 00, więc nie dodajesz jedynki.`,`To ${RM[c]} wiek.`])},
+l4(){const[a,b,x]=P([[3,4,()=>R(2,90)],[3,2,()=>R(2,45)],[1,0,()=>R(11,99)*10],[4,3,()=>R(11,99)],[1,3,()=>R(2,95)/10],[0,1,()=>R(2,45)/10],[3,1,()=>R(5,450)]]);return conv("d",a,b,x())},
+l5(){const[a,b,x]=P([[1,3,()=>R(2,9)],[1,0,()=>R(11,99)*10],[3,2,()=>R(11,99)],[0,1,()=>R(101,999)/100],[2,1,()=>R(3,250)],[1,2,()=>R(2,95)/10]]);return conv("m",a,b,x())},
+l6(){const SS=P([1e4,2e4,3e4,5e4,2e5,3e5,5e5,1e6,2e6]),k=R(2,8),km=SS>=1e5,o=km?SS/1e5:SS/100,u=km?"km":"m",t=R(1,3);
+ if(t===1)return{q:`Skala mapy to 1 : ${F(SS)}. ${k} cm na mapie – ile to ${km?"kilometrów":"metrów"} w terenie?`,a:k*o,u,s:[cmS(SS),`${k} · ${F(o)} ${u} = ${F(k*o)} ${u}`]};
+ if(t===2)return{q:`Skala mapy to 1 : ${F(SS)}. ${F(k*o)} ${u} w terenie – ile to centymetrów na mapie?`,a:k,u:"cm",s:[cmS(SS),`${F(k*o)} ${u} : ${F(o)} ${u} = ${k}, czyli ${k} cm`]};
+ const op=[SS/100,SS/10,SS,SS*10];return ch(`Na mapie 1 cm odpowiada ${F(o)} ${u} w terenie. Jaka to skala?`,op.map(x=>"1 : "+F(x)),2,["Po obu stronach muszą być centymetry.",`${F(o)} ${u} = ${F(SS)} cm (1 ${u} = ${km?"100 000":"100"} cm)`,`Skala to 1 : ${F(SS)}.`])},
+l7(){if(R(0,1)){const p=P([-1,-1,-2]);return rd(String(R(p===-1?21:210,9899)),p)}const p=P([0,1,2]);let d="";for(let i=0;i<4;i++)d+=R(i===3?1:0,9);return rd(`${R(2,89)},${d}`,p)},
+l8(){if(R(0,1)){const n=P([["bułki","rogale","pączki"],["książki","gazety","mapy"]]),v=SH([R(20,35),R(38,55),R(58,80)]),fig=bars(n.map((x,i)=>[x,v[i]]));if(R(0,1)){const d=R(2,5),i=R(0,2);return{q:`Diagram pokazuje dzienną sprzedaż. Ile sztuk (${n[i]}) sprzedaje się w ciągu ${d} dni?`,a:d*v[i],u:"",fig,s:[`Jednego dnia: ${v[i]}.`,`${d} · ${v[i]} = ${d*v[i]}`]}}
+  const i=v.indexOf(Math.max(...v)),j=(i+1)%3;return{q:`Diagram pokazuje dzienną sprzedaż. Porównaj: ${n[i]} i ${n[j]}. O ile sztuk większy jest słupek „${n[i]}”?`,a:v[i]-v[j],u:"",fig,s:[`${n[i]}: ${v[i]}, ${n[j]}: ${v[j]}`,`${v[i]} − ${v[j]} = ${v[i]-v[j]}`]}}
+ const j=R(8,24),st=P([480,490,495,510,540]),w=R(0,1),row=w?[[7,[15,30,45]],[8,[0,15,30,45]]]:[[7,[5,20,35,50]],[8,[5,20,35,50]]],all=row.flatMap(r=>r[1].map(m=>r[0]*60+m)),b=Math.max(...all.filter(x=>x+j<=st)),nx=all.find(x=>x>b);
+ return{q:`${w?"Sobota":"Wtorek"}. Zajęcia zaczynają się o ${TM(st)}, autobus jedzie ${j} min. Którym najpóźniejszym autobusem trzeba jechać?`,a:b,t:1,u:"",fig:RZ,s:[`${w?"Sobota: prawa":"Dzień powszedni: lewa"} tabelka.`,`${TM(st)} − ${j} minut = ${TM(st-j)}. To ostatnia chwila na odjazd.`,`Najpóźniejszy autobus, który zdąży: ${TM(b)}.${nx?` Następny (${TM(nx)}) jest za późno.`:""}`]}},
+l9(){if(R(0,2)){let v=R(-2,2);const p=[0,4,8,12,16,20,24].map((h,i)=>{if(i)v=Math.max(-3,Math.min(7,v+(i<4?R(0,3):R(-3,0))));return[h,v]}),fig=line(p,{x0:0,x1:24,min:-3,max:7,gy:1,gx:4,ly:1,xs:h2(0,24,4),yl:"temperatura [°C]"}),i=R(1,6);return{q:`Ile stopni było o ${p[i][0]}:00? (Pod zerem wpisz minus.)`,a:p[i][1],u:"°C",neg:1,fig,s:[`Znajdź ${p[i][0]}:00 na dole i idź do kropki.`,`Idź w lewo do osi: ${F(p[i][1]).replace("-","−")} °C`]}}
+ const a=600+R(1,4)*10,d=R(2,6)*10,b=a+d,e=b+R(3,5)*10,fig=line([[600,0],[605,20],[a-5,20],[a,0],[b,0],[b+5,30],[e-5,30],[e,0]],{x0:600,x1:Math.max(720,e),min:0,max:30,gy:5,gx:10,ly:10,xs:[[600,"10:00"],[660,"11:00"],[720,"12:00"]],yl:"prędkość [km/h]",nd:1});return{q:"Wykres pokazuje prędkość roweru. Ile minut trwał postój w środku trasy?",a:d,u:"min",fig,s:["Szukaj miejsca, gdzie linia leży na zerze. Jedna kratka to 10 minut.",`Od ${TM(a)} do ${TM(b)}: ${d/10} kratki lub kratek, czyli ${d} minut.`.replace(/\d+ kratki lub kratek/,`${d/10} ${d/10<5?"kratki":"kratek"}`)]}}
+};
+
+/* karta */
+const FR=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;let uid=0;const ANS=q=>q.o?q.o[q.c]:q.t?TM(q.a):`${q.sh||F(q.a)} ${q.u}`.trim();
+function card(host,q,o){const id="o"+(++uid);
+ host.innerHTML=`<div class="card"><div class="meta">${o.meta||""}</div>${q.fig||""}<${q.o?"p":`label for="${id}"`} class="q0">${q.q.replace("⅕",FR(1,5)).replace("½",FR(1,2))}</${q.o?"p":"label"}><div class="row opt" style="margin-top:12px">${q.o?q.o.map((x,i)=>`<button class="q" data-i="${i}">${x}</button>`).join(""):`${q.sh?"<b class=big>≈</b>":""}<input id="${id}" ${q.t?'placeholder="np. 6:15"':q.neg?"":'inputmode="decimal"'} autocomplete="off"><b>${q.u}</b><button data-c>Sprawdź</button>`}</div>${o.test?"":'<div class="row" style="margin-top:10px"><button class="q" data-h>Podpowiedz krok</button></div>'}<div class="fb" aria-live="polite"></div><ol hidden></ol><div data-n style="margin-top:12px;display:none"><button>${o.next||"Dalej"}</button></div></div>`;
+ const E=s=>host.querySelector(s),i=E("input"),fb=E(".fb"),ol=E("ol"),h=E("[data-h]"),bs=[...host.querySelectorAll("[data-i]")];let sh=0,tries=0,fin=false;
+ const step=n=>{sh=Math.min(q.s.length,n);ol.hidden=!sh;ol.innerHTML=q.s.slice(0,sh).map(x=>`<li>${x}</li>`).join("");if(h)h.disabled=sh>=q.s.length};
+ const end=(ok,t)=>{fin=true;fb.className="fb "+(ok||t?"g":"b");if(i){i.disabled=true;E("[data-c]").disabled=true}bs.forEach(b=>b.disabled=true);if(h)h.parentNode.style.display="none";step(9);const n=E("[data-n]");n.style.display="";n.firstChild.onclick=()=>o.done(ok);if(o.mark)o.mark(ok)};
+ const bad=m=>{fb.className="fb b";const last=o.test||tries>=3||q.o&&q.o.length===2;if(last){fb.textContent=`${m} Poprawna odpowiedź: ${ANS(q)}`;if(q.o)bs[q.c].classList.add("good");end(false)}else{fb.textContent=m+" Przeczytaj krok i spróbuj jeszcze raz.";step(sh+1)}};
+ const good=()=>{fb.textContent=tries===1&&!sh?"Dobrze! Od razu.":"Dobrze! Udało się.";end(tries===1&&!sh,1)};
+ bs.forEach((b,k)=>b.onclick=()=>{if(fin)return;tries++;if(k===q.c){b.classList.add("good");good()}else{b.classList.add("bad");b.disabled=true;bad("To nie to.")}});
+ if(i){const go=()=>{if(fin)return;const v=q.t?HM(i.value):N(i.value.replace("−","-"));if(isNaN(v)){fb.className="fb b";fb.textContent=q.t?"Wpisz godzinę, na przykład 6:15":"Wpisz samą liczbę, na przykład 0,25";return}tries++;if(Math.abs(v-q.a)<1e-7)return good();const l=q.p&&v>0?Math.log10(v/q.a):.5;bad(Math.abs(l-Math.round(l))<1e-6?"Cyfry są dobre, tylko przecinek stoi w złym miejscu.":"Jeszcze nie.")};E("[data-c]").onclick=go;i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}}}
+ if(h)h.onclick=()=>step(sh+1)}
+const mark=q=>ok=>{mem.q[q.id]=ok?1:mem.q[q.id]===1?1:2;save();nav();chips()};
+
+/* lekcje: zadania z kartki, potem nowe liczby */
+const T=[["l1","1. Czas"],["l2","2. Zegar"],["l3","3. Kalendarz"],["l4","4. Długość"],["l5","5. Masa"],["l6","6. Skala"],["l7","7. Zaokrąglanie"],["l8","8. Diagram i rozkład"],["l9","9. Wykresy"],["ka","Cała kartka"],["te","Klasówka"]];let cur="l1";
+function quiz(k){const h=$("#"+k+" .quiz"),qs=S.filter(q=>q.l===k);let n=0;
+ const go=()=>{if(n<qs.length)return card(h,qs[n],{meta:`Z Twojej kartki, zadanie ${qs[n].id} (${n+1} z ${qs.length})`,mark:mark(qs[n]),done:()=>{n++;go()}});
+  const j=T.findIndex(t=>t[0]===k)+1;h.innerHTML=`<div class="card"><div class="big">Zadania z kartki zrobione!</div><p>Zrób przerwę, poćwicz to samo na nowych liczbach albo idź dalej.</p><div class="row"><button data-p>Nowe liczby</button><button class="q" data-a>Dalej: ${T[j][1]}</button><button class="q" data-b>Powtórz z kartki</button></div></div>`;
+  h.querySelector("[data-a]").onclick=()=>show(T[j][0]);h.querySelector("[data-b]").onclick=()=>{n=0;go()};h.querySelector("[data-p]").onclick=()=>pr(1)};
+ const pr=c=>{if(c>5)return go();card(h,G[k](),{meta:`Nowe liczby (${c} z 5)`,next:c===5?"Koniec serii":"Dalej",done:()=>pr(c+1)})};
+ const f=qs.findIndex(q=>!mem.q[q.id]);n=f<0?qs.length:f;go()}
+function nav(){$("#nav").innerHTML=T.map(t=>{const qs=S.filter(q=>q.l===t[0]);return `<button class="q ${t[0]===cur?"on":""} ${qs.length&&qs.every(q=>mem.q[q.id])?"done":""}" data-t="${t[0]}">${t[1]}</button>`}).join("");$$("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.t))}
+function show(id,first){cur=id;T.forEach(t=>$("#"+t[0]).hidden=t[0]!==id);nav();const b=$("#nav .on"),p=$("#nav");p.scrollLeft=b.offsetLeft-p.offsetLeft-20;if(!first){try{history.replaceState(null,"","#"+id)}catch(e){}scrollTo(0,$("nav").offsetTop)}}
+function chips(){const g={};S.forEach((q,i)=>{const n=parseInt(q.id);(g[n]=g[n]||[]).push(i)});$("#kag").innerHTML=Object.keys(g).map(n=>`<div><b>Zadanie ${n}</b>${g[n].map(i=>`<button class="q ${mem.q[S[i].id]?"s"+mem.q[S[i].id]:""}" data-s="${i}">${S[i].id}</button>`).join("")}</div>`).join("");$$("#kag button").forEach(b=>b.onclick=()=>one(+b.dataset.s))}
+function one(i){const q=S[i],h=$("#kab");card(h,q,{meta:`Zadanie ${q.id}`,mark:mark(q),next:i<S.length-1?`Dalej: ${S[i+1].id}`:"Koniec kartki",done:()=>{if(i<S.length-1)one(i+1);else h.innerHTML='<div class="card"><div class="big">To już cała kartka!</div></div>'}});const b=document.createElement("button");b.className="q";b.textContent="Zobacz lekcję "+T.find(t=>t[0]===q.l)[1];b.onclick=()=>show(q.l);h.querySelector(".card").append(b);b.style.marginTop="12px";h.scrollIntoView({block:"start"})}
+function te(){const h=$("#teb"),seen=new Set,qs=[1,1,2,3,3,4,4,5,5,6,6,7,7,8,8,9].map(l=>{let q,c=0;do q=G["l"+l]();while(seen.has(q.q)&&c++<50);seen.add(q.q);return{...q,l:"l"+l}}),bad=[];let n=0;
+ const go=()=>{if(n<16)return card(h,qs[n],{test:1,meta:`Zadanie ${n+1} z 16`,next:n===15?"Zobacz wynik":"Dalej",done:ok=>{if(!ok)bad.push(qs[n]);n++;go()}});const ok=16-bad.length,ls=[...new Set(bad.map(q=>q.l))];
+  h.innerHTML=`<div class="card"><div class="big">Wynik: ${ok} na 16</div><p>${ok>=13?"Świetnie, umiesz ten dział.":ok>=8?"Dobra robota. Zostało kilka rzeczy do powtórki.":"To dopiero próba. Wróć do lekcji poniżej."}</p>${bad.length?`<h3>Do powtórki</h3><ul>${bad.map(q=>`<li>${q.q} <b>${ANS(q)}</b></li>`).join("")}</ul>`:""}<div class="row">${ls.map(l=>`<button class="q" data-l="${l}">${T.find(t=>t[0]===l)[1]}</button>`).join("")}<button data-r>Nowa klasówka</button></div></div>`;
+  h.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>show(b.dataset.l));h.querySelector("[data-r]").onclick=te};go()}
+
+/* interakcje */
+const pickB=(sel,arr,lab,fn)=>{let c=0;const d=()=>{$(sel).innerHTML=arr.map((x,i)=>`<button class="q ${i===c?"on":""}">${lab(x)}</button>`).join("");$$(sel+" button").forEach((b,i)=>b.onclick=()=>{c=i;d()});fn(arr[c])};d()};
+pickB("#clkB",[["½",.5,"0,5"],["¼",.25,"0,25"],["¾",.75,"0,75"],["⅕",.2,"0,2"],["⅒",.1,"0,1"],["cała",1,"1"]],x=>x[0],x=>{const a=x[1]*2*Math.PI,X=100+80*Math.sin(a),Y=100-80*Math.cos(a);let s=`<circle cx="100" cy="100" r="92" fill="var(--bg)" stroke="var(--choc)" stroke-width="6"/>`+(x[1]===1?`<circle cx="100" cy="100" r="80" fill="var(--sun)"/>`:`<path d="M100 100V20A80 80 0 ${x[1]>.5?1:0} 1 ${X} ${Y}z" fill="var(--sun)"/>`);for(let i=0;i<60;i++){const t=i*Math.PI/30,r=i%5?84:78;s+=`<path d="M${100+90*Math.sin(t)} ${100-90*Math.cos(t)}L${100+r*Math.sin(t)} ${100-r*Math.cos(t)}" stroke="var(--choc)" stroke-width="${i%5?1:3}"/>`}for(let i=1;i<13;i++){const t=i*Math.PI/6;s+=`<text x="${100+64*Math.sin(t)}" y="${105-64*Math.cos(t)}" text-anchor="middle" font-size="15" ${i/12<x[1]||x[1]===1?'style="fill:#3a1d10"':""}>${i*5}</text>`}$("#clk").innerHTML=s;$("#clkO").innerHTML=x[1]===1?"1 godzina = 60 minut":`${x[0]} godziny<br>= ${x[2]} godziny<br>= ${x[2]} · 60 = ${F(x[1]*60)} minut`});
+$$(".stairs").forEach(h=>{const k=h.dataset.kind,U=K[k].u,f=K[k].f,n=U.length;let a=1,b=k==="d"?3:2;
+ const draw=()=>{const sw=400/n,sh=42,top=58,dn=b>a;let s=U.map((u,i)=>{const y=top+i*sh,on=i===a||i===b;return `<rect x="${i*sw}" y="${y}" width="${sw+.5}" height="${top+n*sh-y}" fill="${on?"var(--sun)":"var(--empty)"}"/><text x="${i*sw+sw/2}" y="${y+27}" text-anchor="middle" font-size="22" ${on?'style="fill:#3a1d10"':""}>${u}</text>`}).join("");
+  for(let i=Math.min(a,b);i<Math.max(a,b);i++){const x1=i*sw+sw/2,x2=x1+sw,y1=top+i*sh-5,y2=y1+sh;s+=`<path d="${dn?`M${x1} ${y1}Q${x2} ${y1-26} ${x2} ${y2}`:`M${x2} ${y2}Q${x2} ${y1-26} ${x1} ${y1}`}" fill="none" stroke="var(--red)" stroke-width="4" marker-end="url(#a${k})"/><text x="${x2-4}" y="${y1-13}" text-anchor="middle" font-size="18" style="fill:var(--red)">${dn?"·":":"} ${f[i]}</text>`}
+  const f1=fac(k,a,b);h.innerHTML=`<div class="pick">${[["z",a,"a"],["na",b,"b"]].map(r=>`<div class="row"><b>${r[0]}</b>${U.map((u,i)=>`<button class="q ${i===r[1]?"on":""}" data-${r[2]}="${i}">${u}</button>`).join("")}</div>`).join("")}</div><svg class="st" viewBox="0 0 400 ${top+n*sh}" role="img" aria-label="Schody jednostek"><defs><marker id="a${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs>${s}</svg><div class="big c" aria-live="polite">${a===b?"Wybierz dwie różne jednostki":`${dn?"W dół: mnożę":"W górę: dzielę"} przez ${F(f1)}<br>${dn?`1 ${U[a]} = ${F(f1)} ${U[b]}`:`${F(f1)} ${U[a]} = 1 ${U[b]}`}`}</div>`;
+  h.querySelectorAll("[data-a]").forEach(e=>e.onclick=()=>{a=+e.dataset.a;draw()});h.querySelectorAll("[data-b]").forEach(e=>e.onclick=()=>{b=+e.dataset.b;draw()})};draw()});
+pickB("#jmB",[[500,850],[390,735],[582,720]],x=>`${TM(x[0])} → ${TM(x[1])}`,([a,b])=>{const j=skoki(a,b),w=[40];j.forEach((x,i)=>w.push(w[i]+440/j.length));$("#jm").innerHTML=`<path d="M20 110H500" stroke="var(--choc)" stroke-width="5"/>`+w.map((x,i)=>`<circle cx="${x}" cy="110" r="8" fill="var(--choc)"/><text x="${x}" y="140" text-anchor="middle" font-size="20">${TM(i?j[i-1][1]:a)}</text>`).join("")+j.map((x,i)=>`<path d="M${w[i]} 100Q${(w[i]+w[i+1])/2} 20 ${w[i+1]} 100" fill="none" stroke="var(--red)" stroke-width="4"/><text x="${(w[i]+w[i+1])/2}" y="44" text-anchor="middle" font-size="20" style="fill:var(--red)">${DU(x[1]-x[0])}</text>`).join("");$("#jmO").textContent="Razem: "+DU(b-a)});
+let cd=1;function cal(){const o=2;$("#cal").innerHTML=["pn","wt","śr","cz","pt","so","nd"].map(x=>`<b>${x}</b>`).join("")+"<span></span>".repeat(o)+Array.from({length:30},(_,i)=>`<button class="q ${(i+1)%7===cd%7?"on":""}">${i+1}</button>`).join("");$$("#cal button").forEach((b,i)=>b.onclick=()=>{cd=i+1;cal()});const l=[];for(let i=cd%7||7;i<=30;i+=7)l.push(i);$("#calO").textContent=`${D7[(cd+1)%7]}: ${l.join(", ")} czerwca. Zawsze o 7 więcej.`}cal();
+pickB("#lpB",[2024,2023,1900,2000],x=>x,y=>{$("#lpO").innerHTML=lpS(y).join("<br>")});
+const EX=[["8","cm","dm",-1],["45","mm","cm",-1],["320","m","km",-3],["2,5","m","cm",2]];let ex=0,at=0;
+function hop(){const[s,A,B,j]=EX[ex],n=Math.abs(j);let d=s.replace(",","").split("").map(c=>[c,0]),p=(s.includes(",")?s.indexOf(","):d.length)+Math.sign(j)*at;while(p>d.length)d.push(["0",1]);while(p<1){d.unshift(["0",1]);p++}
+ $("#tiles").innerHTML=d.map((c,i)=>(i===p?"<u>,</u>":"")+`<i class="${c[1]?"z":""}">${c[0]}</i>`).join("")+(p===d.length?"<u>,</u>":"");
+ $("#cap").innerHTML=!at?`${s} ${A} = ? ${B}<br>${j>0?"Mnożę":"Dzielę"} przez ${F(10**n)}: ${SK(n)} w ${j>0?"prawo":"lewo"}.`:at<n?`Skok ${at} z ${n}`:`Koniec! ${s} ${A} = ${F(N(s)*10**j)} ${B}`+(!p||p===d.length?"<br>Przecinka na samym końcu nie piszemy.":"");
+ $("#back").disabled=!at;$("#hop").disabled=at>=n;$("#exs").innerHTML=EX.map((e,i)=>`<button class="q ${i===ex?"on":""}">${e[0]} ${e[1]} → ${e[2]}</button>`).join("");$$("#exs button").forEach((b,i)=>b.onclick=()=>{ex=i;at=0;hop()})}
+$("#hop").onclick=()=>{at++;hop()};$("#back").onclick=()=>{at--;hop()};hop();
+$("#bar").innerHTML="<i></i>".repeat(100);const bi=$$("#bar i"),cho=()=>{const n=+$("#cho").value;bi.forEach((e,i)=>e.classList.toggle("f",i<n));$("#choO").innerHTML=`${n} dag<br>= ${n*10} g<br>= ${F(n/100)} kg`};$("#cho").oninput=cho;cho();
+let sc=2e4;const scD=()=>{const v=+$("#scR").value,km=sc>=1e5,o=sc/(km?1e5:100),u=km?"km":"m",x=20+v*47;$("#scO").innerHTML=`1 cm → ${F(sc)} cm<br>${km?"skreślam 5 zer":"skreślam 2 zera"} → 1 cm = ${F(o)} ${u}`;let s=`<rect width="520" height="110" rx="12" fill="var(--empty)"/><path d="M20 55H${x}" stroke="var(--red)" stroke-width="8"/>`;for(let i=0;i<=10;i++)s+=`<path d="M${20+i*47} 74v12" stroke="var(--ink)" stroke-width="2"/><text x="${20+i*47}" y="104" text-anchor="middle" font-size="15">${i}</text>`;s+=[20,x].map((c,i)=>`<circle cx="${c}" cy="55" r="11" fill="var(--choc)"/><text x="${c}" y="32" text-anchor="${i?"middle":"start"}" font-size="17">${i?"szkoła":"dom"}</text>`).join("");$("#scM").innerHTML=v===1?s.replace(">szkoła<","><"):s;$("#scT").innerHTML=`${v} cm na mapie = ${v} · ${F(o)} ${u} = ${F(v*o)} ${u} naprawdę`};
+$("#scR").oninput=scD;pickB("#scB",[2e4,3e4,2e5,6e5],x=>"1 : "+F(x),x=>{sc=x;scD()});
+const hl=()=>{const d=+$("#hlR").value,X=v=>40+v*44,Y=v=>150-110*Math.sin(Math.PI*Math.min(v,10)/10),up=d>=5;let p="M40 150";for(let v=0;v<=10;v+=.25)p+=`L${X(v)} ${Y(v)}`;$("#hl").innerHTML=`<path d="${p}z" fill="var(--sun)"/>`+Array.from({length:11},(_,v)=>`<text x="${X(v)}" y="178" text-anchor="middle" font-size="${v%10?14:20}" ${v===(up?10:0)?'style="fill:var(--red)"':""}>${340+v}</text>`).join("")+`<circle cx="${X(d)}" cy="${Y(d)-14}" r="14" fill="var(--red)"/>`+(d?`<path d="M${X(d)+(up?20:-20)} ${Y(d)-14}h${up?26:-26}" stroke="var(--red)" stroke-width="5" /><path d="M${X(d)+(up?58:-58)} ${Y(d)-14}l${up?-14:14} -10v20z" fill="var(--red)"/>`:"");$("#hlO").innerHTML=d?`${340+d} ≈ ${up?350:340}, bo ${d} to ${up?"5 lub więcej":"mniej niż 5"}`:"340 już jest okrągłe"};$("#hlR").oninput=hl;hl();
+pickB("#rdB",[["3847",-1],["3847",-2],["12,3784",0],["12,3784",1],["12,3784",2]],x=>`${x[0]} do ${PL[x[1]]}`,([t,p])=>{const q=rd(t,p);$("#rdT").innerHTML=[...q.all].map((c,i)=>(i===q.cl?"<u>,</u>":"")+`<i class="${i===q.cut-1?"z":i===q.cut?"n":""}">${c}</i>`).join("");$("#rdO").innerHTML=`Żółta: miejsce ${PL[p]}. Czerwona ramka: na nią patrzysz.<br>${q.s[1]} ${q.s[2]}`});
+$("#exBar").innerHTML=bars([["soki",30],["wody",45],["lody",20]]);
+const bs=()=>{const j=+$("#bsR").value,l=490-j,a=[425,440,455,470,485],b=Math.max(...a.filter(x=>x<=l));$("#bsL").textContent=`Autobus jedzie ${j} minut`;$("#bsC").innerHTML=a.map(x=>`<span class="${x===b?"best":x<=l?"ok":"no"}">${TM(x)}</span>`).join("");$("#bsO").innerHTML=`8:10 − ${j} minut = ${TM(l)}. Autobus musi odjechać najpóźniej o ${TM(l)}.<br>Najpóźniejszy, który zdąży: ${TM(b)}. Przekreślone są za późno.`};$("#bsR").oninput=bs;bs();
+const rp=[[6,-2],[8,1],[10,3],[12,6],[14,5],[16,2],[18,-1]],rg=()=>{const g=+$("#rgR").value;$("#rg").innerHTML=line(rp,{x0:6,x1:18,min:-3,max:7,gy:1,gx:2,ly:1,xs:h2(6,18,2),yl:"temperatura [°C]",g});$("#rgO").textContent=`O ${rp[g][0]}:00 było ${String(rp[g][1]).replace("-","−")} °C`+(g===3?" (najwyższa)":g===0?" (najniższa)":"")};$("#rgR").oninput=rg;rg();
+$("#sp").innerHTML=line([[480,0],[483,20],[497,20],[500,0],[530,0],[533,25],[555,25],[560,0]],{x0:480,x1:570,min:0,max:30,gy:5,gx:10,ly:10,xs:[[480,"8:00"],[510,"8:30"],[540,"9:00"]],yl:"prędkość [km/h]",nd:1});
+
+chips();T.slice(0,9).forEach(t=>quiz(t[0]));te();
+const hs=()=>{const x=location.hash.slice(1);if(T.some(t=>t[0]===x)&&x!==cur)show(x,1)};addEventListener("hashchange",hs);show("l1",1);hs();
+self.__t={S,G,N,F,ANS,K};
+
+}
+</script>
+</body>
+</html>
