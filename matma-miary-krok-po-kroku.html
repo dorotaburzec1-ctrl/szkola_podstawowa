@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Miary krok po kroku</title>
+<title>Miary i wykresy krok po kroku</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -18,7 +18,7 @@ button:focus-visible{outline:4px solid #d02f3f;outline-offset:2px}
 .top{display:flex;gap:10px;align-items:center}.top button{min-height:46px;font-size:18px;padding:6px 14px;background:#fff}
 .pg{flex:1;height:14px;border-radius:7px;background:#ead9c9;overflow:hidden}.pg i{display:block;height:100%;background:#ffc531}
 .pic{display:flex;justify-content:center;align-items:center;gap:20px;min-height:200px;margin:14px 0;flex-wrap:wrap}
-.pic svg{max-width:100%;height:200px}.pic svg text{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;fill:#3a1d10}
+.pic svg{max-width:100%;height:200px}.pic svg.ch{height:auto;width:100%;max-width:560px}.pic svg text{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;fill:#3a1d10}
 .eq{font:800 clamp(28px,8vw,44px) "Baloo 2",sans-serif;text-align:center}
 .gr{display:grid;gap:3px;background:#e6cfb8;padding:6px;border-radius:12px}.gr i{width:17px;height:17px;border-radius:4px;background:#fff}.gr i.f{background:#6b3a20}.gr.big i{width:min(44px,7vw);height:min(44px,7vw);border-radius:8px}
 .op{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -41,6 +41,30 @@ const clock=(m,l)=>{const a=m/60*2*Math.PI,x=100+82*Math.sin(a),y=100-82*Math.co
 const bag=`<svg viewBox="0 0 110 100"><path d="M28 22h54l5 72H23z" fill="#ffc531"/><path d="M28 22l6-12h42l6 12z" fill="#d02f3f"/><text x="55" y="68" text-anchor="middle" font-size="19">1 kg</text></svg>`;
 const car=`<svg viewBox="0 0 150 90"><path d="M8 66V46l22-5 20-22h46l22 22 24 6v19z" fill="#d02f3f"/><path d="M54 27h18v14H42zM80 27h13l13 14H80z" fill="#fff"/><circle cx="40" cy="68" r="12" fill="#3a1d10"/><circle cx="112" cy="68" r="12" fill="#3a1d10"/></svg>`;
 const ruler=(n,f,u)=>{let s=`<rect x="5" y="40" width="410" height="60" rx="8" fill="#ffc531"/><rect x="10" y="18" width="${f/n*400}" height="14" rx="6" fill="#d02f3f"/>`;for(let i=0;i<=n;i++)s+=`<path d="M${10+i*400/n} 40v26" stroke="#3a1d10" stroke-width="2"/>`;return `<svg viewBox="0 0 420 130" style="height:130px">${s}<text x="210" y="92" text-anchor="middle" font-size="19">${u}</text></svg>`};
+/* wykresy: kolor RED = to, na co patrzymy */
+const RED="#d02f3f",BR="#6b3a20",YE="#ffc531";
+const tx=(x,y,t,a,z,c)=>`<text x="${x}" y="${y}" text-anchor="${a||"middle"}" font-size="${z||17}" ${c?`style="fill:${c}"`:""}>${t}</text>`;
+/* o: xs podpisy, v wartosci, max, g kratka, l podpis co, xl, yl, hl:"x"/"y"/"xy", at: numer punktu z prowadnica, bar */
+function ch(o){const n=o.xs.length,Lx=52,Rx=440,T=38,B=236,X=i=>o.bar?Lx+(i+.5)*(Rx-Lx)/n:Lx+12+i*(Rx-Lx-30)/(n-1),Y=v=>B-v/o.max*(B-T),hl=o.hl||"";let q="";
+ for(let v=0;v<=o.max;v+=o.g)q+=`<path d="M${Lx} ${Y(v)}H${Rx}" stroke="#e6cfb8" stroke-width="1.5"/>`;
+ for(let v=0;v<=o.max;v+=o.l)q+=tx(Lx-8,Y(v)+6,v,"end",17,hl.includes("y")?RED:"");
+ q+=`<path d="M${Lx} ${T-6}V${B}H${Rx}" fill="none" stroke="#3a1d10" stroke-width="3"/>`+tx(4,20,o.yl,"start",18,hl.includes("y")?RED:"")+tx(Rx,284,o.xl,"end",18,hl.includes("x")?RED:"");
+ q+=o.xs.map((x,i)=>tx(X(i),B+23,x,"middle",17,hl.includes("x")||o.at===i?RED:"")).join("");
+ if(o.bar)q+=o.v.map((v,i)=>`<rect x="${X(i)-24}" y="${Y(v)}" width="48" height="${B-Y(v)}" fill="${YE}" stroke="${BR}" stroke-width="3"/>`).join("");
+ else q+=o.v.slice(1).map((v,i)=>`<path d="M${X(i)} ${Y(o.v[i])}L${X(i+1)} ${Y(v)}" stroke="${o.seg===i?RED:BR}" stroke-width="${o.seg===i?8:4}" stroke-linecap="round"/>`).join("")+(o.nd?"":o.v.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="6" fill="${BR}"/>`).join(""));
+ if(o.at!=null)q+=`<path d="M${X(o.at)} ${B}V${Y(o.v[o.at])}H${Lx}" fill="none" stroke="${RED}" stroke-width="4" stroke-dasharray="8 6"/><circle cx="${X(o.at)}" cy="${Y(o.v[o.at])}" r="9" fill="${RED}"/>`;
+ return `<svg class="ch" viewBox="0 0 474 292" role="img" aria-label="Wykres: ${o.yl}, ${o.xl}">${q}</svg>`}
+function hb(rows,max,g,l,xl){const X=v=>100+v/max*320,H=rows.length*48+14;let q="";for(let v=0;v<=max;v+=g)q+=`<path d="M${X(v)} 8V${H}" stroke="#e6cfb8" stroke-width="1.5"/>`;for(let v=0;v<=max;v+=l)q+=tx(X(v),H+22,v);q+=rows.map((r,i)=>tx(90,40+i*48,r[0],"end",18)+`<rect x="100" y="${16+i*48}" width="${X(r[1])-100}" height="34" fill="${YE}" stroke="${BR}" stroke-width="3"/>`).join("")+`<path d="M100 6V${H}H424" fill="none" stroke="#3a1d10" stroke-width="3"/>`+tx(424,H+48,xl,"end",18);return `<svg class="ch" viewBox="0 0 450 ${H+56}" role="img" aria-label="Diagram poziomy: ${xl}">${q}</svg>`}
+function pie(p){let a=0,q="";p.forEach(e=>{const b=a+e[1]/100*2*Math.PI,P=(t,r)=>[130+r*Math.sin(t),130-r*Math.cos(t)],[x1,y1]=P(a,118),[x2,y2]=P(b,118),[tx1,ty]=P((a+b)/2,68);q+=`<path d="M130 130L${x1} ${y1}A118 118 0 ${e[1]>50?1:0} 1 ${x2} ${y2}z" fill="${e[2]}" stroke="${BR}" stroke-width="4"/>`+tx(tx1,ty-2,e[0],"middle",20)+tx(tx1,ty+22,e[1]+"%","middle",20);a=b});return `<svg viewBox="0 0 260 260" style="height:260px" role="img" aria-label="Diagram kołowy">${q}</svg>`}
+function pk(rows){const cup=(x,y,h)=>`<svg x="${x}" y="${y}" width="${h?17:34}" height="42" viewBox="0 0 ${h?17:34} 42"><path d="M3 4H31L27 39H7z" fill="${YE}" stroke="${BR}" stroke-width="3"/><path d="M5 14H29" stroke="${RED}" stroke-width="5"/></svg>`;return `<svg class="ch" viewBox="0 0 400 ${rows.length*54+48}" role="img" aria-label="Diagram obrazkowy">${cup(110,2)}${tx(156,30,"= 10 soków","start",19)}${rows.map((r,i)=>tx(96,84+i*54,r[0],"end",19)+Array.from({length:Math.ceil(r[1])},(_,k)=>cup(110+k*44,56+i*54,r[1]-k<1)).join("")).join("")}</svg>`}
+const FA=x=>ch({xs:[1,2,3,4,5,6],v:[2,3,5,5,9,12],max:12,g:1,l:2,xl:"dzień",yl:"wysokość fasoli [cm]",...x});
+const ZL=x=>ch({xs:["wrzesień","październik","listopad","grudzień"],v:[20,35,50,15],max:50,g:5,l:10,xl:"miesiąc",yl:"oszczędności [zł]",...x});
+const DR=x=>ch({xs:["9:00","10:00","11:00","12:00","13:00"],v:[0,4,4,10,0],max:10,g:1,l:2,xl:"godzina",yl:"odległość od domu [km]",...x});
+const PR=x=>ch({xs:["9:00","9:10","9:20","9:30","9:40"],v:[0,20,0,0,20],max:20,g:5,l:5,xl:"godzina",yl:"prędkość [km/h]",...x});
+const TE=x=>ch({xs:["6:00","9:00","12:00","15:00","18:00"],v:[2,5,9,8,4],max:10,g:1,l:2,xl:"godzina",yl:"temperatura [°C]",...x});
+const BA=x=>ch({xs:["8:00","12:00","16:00","20:00"],v:[100,70,40,90],max:100,g:10,l:20,xl:"godzina",yl:"bateria telefonu [%]",...x});
+const KS=x=>ch({xs:["Ola","Jan","Ewa","Kuba"],v:[6,3,8,5],max:8,g:1,l:2,xl:"dziecko",yl:"przeczytane książki",bar:1,...x});
+const SC=()=>hb([["psy",40],["koty",25],["króliki",10]],50,5,10,"liczba zwierząt"),PI=()=>pie([["pływanie",50,YE],["rower",25,"#f7a8a0"],["piłka",25,"#a9d8b8"]]),SO=()=>pk([["pon.",3],["wtorek",2.5],["środa",4]]);
 /* ekrany */
 const S=(t,p)=>({t,p}),Q=(t,p,o,c,w,h)=>({t,p,o,c,w,h});
 /* zadanie: x, z, na, ile malych w duzej, w dol?, wyniki, wyjasnienie, obrazek */
@@ -105,7 +129,47 @@ S("Doba to dzień i noc razem. Ma 24 godziny.",gr(24,24)),
 Q('<span class="task">Zadanie 1c z kartki</span><br>0,75 doby to 3 ćwiartki. Jedna ćwiartka to 6 godzin. Ile to razem?',gr(24,18),["75","18","6"],1,"Tak. 6 + 6 + 6 = 18","Dodaj 6 trzy razy."),
 Q('<span class="task">Zadanie 1c z kartki</span><br>Teraz 1,75 doby. Cała doba i jeszcze 18 godzin.',gr(24,24)+gr(24,18),["42","175","24"],0,"Tak. 24 + 18 = 42","24 i jeszcze 18."),
 Q('<span class="task">Zadanie 1f z kartki</span><br>4 godziny. Najpierw zamień na minuty.',eq("4 h = ? min"),["400","240","64"],1,"Tak. 4 · 60 = 240","60 dodaj cztery razy."),
-Q('<span class="task">Zadanie 1f z kartki</span><br>240 minut. Teraz zamień na sekundy.',eq("240 · 60"),["1440","14 400","2400"],1,"Tak. 24 · 6 = 144 i dwa zera: 14 400","24 · 6 = 144. Potem dopisz dwa zera.")]}
+Q('<span class="task">Zadanie 1f z kartki</span><br>240 minut. Teraz zamień na sekundy.',eq("240 · 60"),["1440","14 400","2400"],1,"Tak. 24 · 6 = 144 i dwa zera: 14 400","24 · 6 = 144. Potem dopisz dwa zera.")]},
+{k:"e",n:"5. Wykres z linią",d:"temperatura, wzrost, pieniądze, droga",s:[
+S("Wykres to obrazek z liczbami. Ten pokazuje temperaturę w ciągu dnia.",TE()),
+S("Ale wykres może pokazać też coś innego! Na przykład, jak rośnie fasola.",FA()),
+S("Dlatego zawsze zacznij od dwóch napisów: co jest na dole i co jest z boku.",FA({hl:"xy"})),
+Q("Co jest na dole tego wykresu?",FA(),["Dni","Centymetry","Godziny"],0,"Tak. Na dole są kolejne dni.","Przeczytaj napis pod wykresem."),
+Q("A co pokazują liczby z boku?",FA(),["Temperaturę","Wysokość fasoli"],1,"Tak. Wysokość w centymetrach.","Przeczytaj napis na samej górze."),
+S("Jak czytać? Znajdź dzień 5. Idź palcem w górę do kropki, a potem w lewo. Jest 9 cm.",FA({at:4})),
+Q("Ile centymetrów miała fasola 6. dnia?",FA(),["6","12","10"],1,"Tak. 12 cm.","Znajdź 6 na dole. Palec w górę, potem w lewo."),
+Q("A 2. dnia? Uwaga: kropka jest między liczbami 2 i 4.",FA(),["2","3","4"],1,"Tak. W połowie między 2 i 4 jest 3.","Jaka liczba jest między 2 i 4?"),
+Q("Czerwony kawałek jest płaski. Co się stało z fasolą?",FA({seg:2}),["Nie urosła","Urosła najszybciej"],0,"Tak. Płasko znaczy: bez zmian.","Sprawdź: ile miała 3. dnia, a ile 4. dnia?"),
+S("Nowy wykres. Najpierw napisy! Na dole miesiące, z boku złotówki.",ZL({hl:"xy"})),
+Q("Ile złotych było w listopadzie?",ZL(),["35","50","15"],1,"Tak. 50 zł.","Znajdź listopad. Palec w górę, potem w lewo."),
+Q("Jedna kratka to 5 zł. Ile złotych było w październiku?",ZL({at:1}),["30","35","40"],1,"Tak. 30 i jeszcze jedna kratka to 35.","Kropka jest o jedną kratkę nad 30."),
+Q("W grudniu linia spada. Co to znaczy?",ZL({seg:2}),["Pieniędzy ubyło","Pieniędzy przybyło"],0,"Tak. Linia w dół to mniej. Może kupiła prezenty?","Było 50 zł, a potem 15 zł."),
+Q("Wycieczka rowerem. Co pokazują liczby z boku?",DR(),["Ile km od domu","Jak szybko jedzie"],0,"Tak. To odległość od domu w kilometrach.","Przeczytaj napis na górze."),
+Q("Ile km od domu była o 12:00?",DR(),["4","10","12"],1,"Tak. 10 km.","Znajdź 12:00. Palec w górę, potem w lewo."),
+Q("Od 10:00 do 11:00 linia jest płaska. Co to znaczy?",DR({seg:1}),["Ma przerwę","Jedzie szybko"],0,"Tak. Cały czas 4 km od domu, więc stoi.","Czy odległość od domu się zmieniła?"),
+Q("O 13:00 jest 0 km od domu. Gdzie jest?",DR({at:4}),["W domu","Bardzo daleko"],0,"Tak. Wróciła do domu.","0 km od domu, czyli jak daleko?"),
+S("Uwaga! Ten wykres pokazuje prędkość. Prędkość 0 znaczy, że skuter stoi.",PR({hl:"y"})),
+Q("Kiedy skuter stoi?",PR({seg:2}),["Od 9:20 do 9:30","O 9:10"],0,"Tak. Linia leży na zerze.","Szukaj miejsca, gdzie linia leży na samym dole."),
+Q("Niespodzianka! Nowy wykres. Co on pokazuje?",BA(),["Temperaturę","Baterię telefonu"],1,"Tak. Najpierw napisy i już wiesz.","Przeczytaj napis na górze."),
+Q("Co się stało między 16:00 a 20:00?",BA({seg:2}),["Telefon się ładował","Telefon się rozładował"],0,"Tak. Linia idzie w górę, więc baterii przybyło.","Było 40%, a potem 90%.")]},
+{k:"f",n:"6. Słupki, koło, obrazki",d:"inne rodzaje wykresów",s:[
+S("Wykres nie zawsze ma linię. Tu są słupki. Wyższy słupek to więcej.",KS()),
+Q("Co pokazują te słupki?",KS({hl:"y"}),["Wzrost dzieci","Liczbę książek"],1,"Tak. Ile książek przeczytało każde dziecko.","Przeczytaj czerwony napis."),
+Q("Kto przeczytał najwięcej?",KS(),["Ola","Ewa","Kuba"],1,"Tak. Ewa ma najwyższy słupek.","Szukaj najwyższego słupka."),
+Q("Ile książek przeczytał Jan?",KS(),["2","3","4"],1,"Tak. Góra słupka jest między 2 i 4.","Od góry słupka idź palcem w lewo."),
+Q("O ile więcej przeczytała Ewa niż Jan?",KS(),["5","11","8"],0,"Tak. 8 − 3 = 5","„O ile więcej” to odejmowanie. Ewa 8, Jan 3."),
+S("Słupki mogą też leżeć. Wtedy liczby są na dole, a dłuższy słupek to więcej.",SC()),
+Q("Od 0 do 10 są dwie kratki. Ile zwierząt to jedna kratka?",SC(),["1","5","10"],1,"Tak. 10 : 2 = 5","Podziel 10 na dwie równe części."),
+Q("Ile jest kotów w schronisku?",SC(),["20","25","30"],1,"Tak. 20 i jeszcze jedna kratka to 25.","Od końca słupka idź palcem w dół. Kratka to 5."),
+S("To diagram kołowy, jak pizza. Całe koło to wszystkie dzieci, czyli 100%.",PI()),
+Q("Jaka część dzieci wybrała pływanie?",PI(),["Połowa","Ćwiartka"],0,"Tak. 50% to połowa koła.","Jak duży jest żółty kawałek?"),
+Q("W klasie jest 20 dzieci. Ile wybrało pływanie?",PI(),["50","10","5"],1,"Tak. Połowa z 20 to 10.","Policz połowę z 20."),
+Q("A ile dzieci wybrało rower? To ćwiartka z 20.",PI(),["5","25","10"],0,"Tak. 20 : 4 = 5","Podziel 20 na 4 równe części."),
+S("Tu są obrazki. Uwaga: jeden kubek to nie 1 sok, tylko 10!",SO()),
+Q("Ile soków sprzedano w poniedziałek?",SO(),["3","30","13"],1,"Tak. 3 kubki po 10 to 30.","Policz kubki. Każdy to 10."),
+Q("We wtorek jest też pół kubka. Ile to soków?",SO(),["25","20","30"],0,"Tak. 10 + 10 + 5 = 25","Pół kubka to połowa z 10."),
+S("Zapamiętaj. Każdy wykres czytasz tak samo: co jest na dole, co jest z boku, ile to jedna kratka.",ZL({hl:"xy"})),
+Q("Co robisz najpierw, gdy widzisz nowy wykres?",eq("?"),["Czytam napisy","Od razu liczę"],0,"Tak. Napisy mówią, o czym jest wykres.","Skąd wiesz, co pokazują liczby?")]}
 ];
 /* czytanie na glos */
 const W={kg:["kilogram","kilogramy","kilogramów","kilograma","kilogramy"],dag:["dekagram","dekagramy","dekagramów","dekagrama","dekagramy"],g:["gram","gramy","gramów","grama","gramy"],t:["tona","tony","ton","tony","tony"],km:["kilometr","kilometry","kilometrów","kilometra","kilometry"],m:["metr","metry","metrów","metra","metry"],dm:["decymetr","decymetry","decymetrów","decymetra","decymetry"],cm:["centymetr","centymetry","centymetrów","centymetra","centymetry"],mm:["milimetr","milimetry","milimetrów","milimetra","milimetry"],h:["godzina","godziny","godzin","godziny","godziny"],min:["minuta","minuty","minut","minuty","minuty"],s:["sekunda","sekundy","sekund","sekundy","sekundy"],"zł":["złoty","złote","złotych","złotego","złote"]};
@@ -115,7 +179,7 @@ const can="speechSynthesis"in window;
 const speak=x=>{try{const u=new SpeechSynthesisUtterance(say(x));u.lang="pl-PL";u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/^pl/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
 const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
 /* wyswietlanie */
-function home(){hush();M.innerHTML=`<h1>Miary krok po kroku</h1><div>Jedna rzecz na ekranie. Bez pośpiechu, bez ocen.</div><div class="home">${L.map((l,i)=>`<button class="${mem[l.k]==="ok"?"ok":""}" data-i="${i}">${l.n}<small>${mem[l.k]>0?"Wróć tam, gdzie skończyłaś":l.d}</small></button>`).join("")}</div>`;M.querySelectorAll("button").forEach(b=>b.onclick=()=>{const l=L[b.dataset.i];go(l,mem[l.k]>0?mem[l.k]:0)})}
+function home(){hush();M.innerHTML=`<h1>Miary i wykresy krok po kroku</h1><div>Jedna rzecz na ekranie. Bez pośpiechu, bez ocen.</div><div class="home">${L.map((l,i)=>`<button class="${mem[l.k]==="ok"?"ok":""}" data-i="${i}">${l.n}<small>${mem[l.k]>0?"Wróć tam, gdzie skończyłaś":l.d}</small></button>`).join("")}</div>`;M.querySelectorAll("button").forEach(b=>b.onclick=()=>{const l=L[b.dataset.i];go(l,mem[l.k]>0?mem[l.k]:0)})}
 function go(l,i){hush();if(i>=l.s.length){mem[l.k]="ok";save();const j=L.indexOf(l)+1;M.innerHTML=`<div class="t" style="margin-top:80px">${l.n.slice(3)}: zrobione!</div><div class="pic">${coin("OK",170)}</div><div style="text-align:center;margin-bottom:20px">Teraz przerwa. Napij się wody, porusz się.</div><button class="next">${j<L.length?"Dalej: "+L[j].n.slice(3):"Wróć na początek"}</button><button id="hm" style="width:100%;margin-top:12px">Koniec na dziś</button>`;M.querySelector(".next").onclick=()=>j<L.length?go(L[j],0):home();M.querySelector("#hm").onclick=home;return}
  if(mem[l.k]!=="ok"){mem[l.k]=i;save()}const e=l.s[i];
  M.innerHTML=`<div class="top"><button id="hm">Menu</button><div class="pg"><i style="width:${(i+1)/l.s.length*100}%"></i></div>${can?'<button id="sp">Czytaj</button>':""}</div><div class="t">${e.t}</div><div class="pic">${e.p}</div>${e.o?`<div class="op">${e.o.map((o,k)=>`<button data-k="${k}">${o}</button>`).join("")}</div>`:""}<div class="fb" aria-live="polite"></div><button class="next" ${e.o?"hidden":""}>Dalej</button>${i?'<button id="bk" style="margin-top:14px;min-height:46px;font-size:18px;background:#fff">Cofnij</button>':""}`;
